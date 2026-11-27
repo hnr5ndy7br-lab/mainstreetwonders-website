@@ -253,3 +253,5 @@ p { margin: 0 0 1em; }
 .fine .parent { color: #bdb5aa; font-size: 14px; }
 .fine .parent a { color: var(--gold); text-decoration: none; }
 .fine .parent a:hover { text-decoration: underline; }
+.sold { font: 600 16px/1 var(--sans); color: var(--muted); text-transform: none; }
+.sold-tag { position: absolute; left: 12px; top: 12px; background: var(--ink); color: #fff; font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 3px; }

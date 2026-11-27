@@ -1,0 +1,54 @@
+name: Etsy sync
+
+# Every morning: pull listings, prices, sold-out state and reviews from Etsy, rebuild the site, publish if anything changed.
+on:
+  schedule:
+    - cron: "15 5 * * *"   # 05:15 UTC daily
+  workflow_dispatch:        # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: etsy-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow==11.0.0
+
+      - name: Fetch from Etsy
+        env:
+          ETSY_KEYSTRING: ${{ secrets.ETSY_KEYSTRING }}
+          ETSY_SHARED_SECRET: ${{ secrets.ETSY_SHARED_SECRET }}
+        run: python src/etsy_sync.py
+
+      - name: Rebuild the site
+        run: python src/build.py
+
+      - name: Publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Ignore lines that only carry today's date (sitemap lastmod, article dateModified)
+          changed=$(git diff -I'lastmod|dateModified' -- docs | grep -c '^[-+][^-+]' || true)
+          added=$(git ls-files --others --exclude-standard docs src/raw/etsy | wc -l)
+          if [ "$changed" = "0" ] && [ "$added" = "0" ]; then
+            echo "No changes on Etsy."
+            exit 0
+          fi
+          git config user.name "etsy-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs src/etsy.json src/raw/etsy
+          git commit -m "Etsy sync $(date -u +%Y-%m-%d)"
+          git push
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || true

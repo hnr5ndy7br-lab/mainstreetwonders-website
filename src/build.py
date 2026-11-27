@@ -7,6 +7,7 @@ Catalogue: products.py.  SEO copy (product extras, category pages, gift guides, 
 """
 import html
 import json
+import os
 import shutil
 from datetime import date
 from pathlib import Path
@@ -14,19 +15,34 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from content import ABOUT, CATEGORIES, EXTRA, GUIDES
+from etsy_sync import merge
 from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEWS, SECTIONS
 
+PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
+
 SRC = Path(__file__).parent
-OUT = SRC.parent / "docs"
+OUT = Path(os.environ.get("MSW_OUT") or SRC.parent / "docs")
 DOMAIN = "https://mainstreetwonders.com"
 SITE = "Main Street Wonders"
 WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
+ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
+SECTION_CAT = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
+for c in CATEGORIES:   # drop products no longer on Etsy; add auto-added ones by section
+    c["products"] = [s for s in c["products"] if s in BY_SLUG] + [
+        p["slug"] for p in PRODUCTS if p.get("auto") and SECTION_CAT.get(p["section"]) == c["slug"]
+        and not (c["slug"] == "coasters" and "coaster" not in p["name"].lower())]
 CAT_OF = {s: c["slug"] for c in CATEGORIES for s in c["products"]}   # product slug -> category page
 PAGES = []                                                    # (path, [image stems]) for the sitemap
 
 e = html.escape
+
+
+def lead_img(slug, n=0):
+    """First photo of a product, or of the first product still on sale if that one has left Etsy."""
+    p = BY_SLUG.get(slug) or PRODUCTS[0]
+    return p["_img"][min(n, len(p["_img"]) - 1)]
 
 
 # ---------------------------------------------------------------- images
@@ -35,6 +51,10 @@ def make_image(src: Path, stem: str):
     out = OUT / "img"
     out.mkdir(parents=True, exist_ok=True)
     targets = [out / f"{stem}-{w}.webp" for w in WIDTHS] + [out / f"{stem}.jpg"]
+    if not src.exists():
+        if all(t.exists() for t in targets):
+            return Image.open(targets[-2]).size
+        raise SystemExit(f"missing photo {src} and no built copy of {stem}")
     if not all(t.exists() and t.stat().st_mtime >= src.stat().st_mtime for t in targets):
         im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
         for w in WIDTHS:
@@ -100,6 +120,8 @@ def crumbs_html(trail):
 
 
 def price_html(p):
+    if p.get("sold_out"):
+        return '<span class="sold">Sold out</span>'
     pre = '<span class="from">from</span> ' if p["price_note"] == "from" else ""
     return f'{pre}€{p["price"].removesuffix(".00")}'
 
@@ -109,20 +131,27 @@ def card(p, heading="h3", sizes="(max-width: 640px) 100vw, (max-width: 1100px) 5
     return f"""
 <article class="card">
   <a class="card-media" href="/{p["slug"]}/" tabindex="-1" aria-hidden="true">
-    {picture(stem, alt, size, sizes)}
+    {picture(stem, alt, size, sizes)}{'<span class="sold-tag">Sold out</span>' if p.get("sold_out") else ""}
   </a>
   <div class="card-body">
     <{heading} class="card-title"><a href="/{p["slug"]}/">{e(p["name"])}</a></{heading}>
     <p class="card-text">{e(p["short"])}</p>
     <div class="card-foot">
       <span class="price">{price_html(p)}</span>
-      <a class="btn btn-red btn-sm" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a>
+      {buy_button(p, "btn-sm")}
     </div>
   </div>
 </article>"""
 
 
+def buy_button(p, size=""):
+    if p.get("sold_out"):
+        return f'<a class="btn btn-outline {size}" href="{ETSY_SHOP}" rel="noopener">See the shop <span aria-hidden="true">↗</span></a>'
+    return f'<a class="btn btn-red {size}" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a>'
+
+
 def grid(items):
+    items = sorted(items, key=lambda p: bool(p.get("sold_out")))   # sold-out last
     if len(items) == 2:
         return f'<div class="grid grid-2">{"".join(card(p, sizes="(max-width: 640px) 100vw, 580px") for p in items)}</div>'
     return f'<div class="grid">{"".join(card(p) for p in items)}</div>'
@@ -186,7 +215,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v={TODAY}">
+<link rel="stylesheet" href="/styles.css?v={ASSET_V}">
 {extra_head}{ld_script(jsonld)}
 </head>
 <body>
@@ -235,7 +264,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
     <p>© {date.today().year} Main Street Wonders · Lisbon, Portugal</p>
   </div>
 </footer>
-<script src="/site.js?v={TODAY}" defer></script>
+<script src="/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 """
@@ -249,8 +278,8 @@ def write(path, html_):
 
 # ---------------------------------------------------------------- home
 def build_home():
-    hero = BY_SLUG["sleeping-beauty-castle-lamp"]["_img"][0]
-    story = make_image(BY_SLUG["sleeping-beauty-castle-lamp"]["images"][3][0], "story-castle-unlit")
+    hero = lead_img("sleeping-beauty-castle-lamp")
+    story = make_image(Path(__import__("products").CASTLE / "IMG_6327_edit_2400.jpg"), "story-castle-unlit")
     cat_for_section = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
     more_label = {"lamps": "All lamps", "park-atlas": "More about Park Atlas", "coasters": "All coasters"}
 
@@ -272,7 +301,7 @@ def build_home():
 
     guide_cards = "".join(f"""
 <a class="guide-card" href="/{g["slug"]}/">
-  {picture(BY_SLUG[g["image"]]["_img"][0][0], "", BY_SLUG[g["image"]]["_img"][0][2], "(max-width: 640px) 100vw, 560px")}
+  {picture(lead_img(g["image"])[0], "", lead_img(g["image"])[2], "(max-width: 640px) 100vw, 560px")}
   <span class="guide-card-text"><span class="guide-card-title">{e(g["h1"])}</span>
   <span>{e(g["meta"].split(":")[0])} →</span></span>
 </a>""" for g in GUIDES)
@@ -363,8 +392,15 @@ def build_home():
 
 
 # ---------------------------------------------------------------- product pages
+def default_extra(p):
+    """SEO copy for a product added automatically from Etsy (no hand-written entry in content.py)."""
+    price = "" if p.get("sold_out") else f' {"From " if p["price_note"] else ""}€{p["price"].removesuffix(".00")}.'
+    meta = f'{p["short"]} Handmade in Lisbon, shipped across the EU.{price}'
+    return dict(seo_title=p["seo_title"][:60], meta=meta[:160], specs=[], gift=None, faq=[])
+
+
 def build_product(p):
-    x = EXTRA[p["slug"]]
+    x = EXTRA.get(p["slug"]) or default_extra(p)
     imgs = p["_img"]
     main = imgs[0]
     cat = CAT_OF.get(p["slug"])
@@ -380,6 +416,7 @@ def build_product(p):
         f'<img src="/img/{s}-480.webp" width="96" height="72" alt="" loading="lazy"></button></li>'
         for i, (s, a, sz) in enumerate(imgs))
     specs = "".join(f"<tr><th scope=\"row\">{e(k)}</th><td>{e(v)}</td></tr>" for k, v in x["specs"])
+    details = "".join(f"<li>{e(d)}</li>" for d in p.get("details", []))
     intro = "".join(f"<p>{e(t)}</p>" for t in p["intro"])
     others = [q for q in PRODUCTS if q is not p]
     others.sort(key=lambda q: q["section"] != p["section"])   # same section first
@@ -396,19 +433,17 @@ def build_product(p):
   </div>
   <div class="product-info">
     <h1>{e(p["name"])}</h1>
-    <p class="tagline">“{e(p["tagline"])}”</p>
+    {f'<p class="tagline">“{e(p["tagline"])}”</p>' if p.get("tagline") else ""}
     <p class="product-price">{price_html(p)}</p>
-    <a class="btn btn-red btn-lg" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a>
-    <p class="buy-note">Secure checkout on Etsy · Handmade in Lisbon · Ships across the EU with tracking</p>
+    {buy_button(p, "btn-lg")}
+    <p class="buy-note">{"Sold out for now. Follow us on Instagram to hear when it's back." if p.get("sold_out") else "Secure checkout on Etsy · Handmade in Lisbon · Ships across the EU with tracking"}</p>
     <div class="prose">{intro}</div>
-    <h2>Specifications</h2>
-    <table class="specs"><tbody>{specs}</tbody></table>
-    <h2>A gift for</h2>
-    <p>{e(x["gift"])}</p>
+    {f'<h2>Specifications</h2><table class="specs"><tbody>{specs}</tbody></table>' if specs else ""}
+    {f'<h2>Details</h2><ul class="details">{details}</ul>' if details and not specs else ""}
+    {f'<h2>A gift for</h2><p>{e(x["gift"])}</p>' if x.get("gift") else ""}
     <h2>Care</h2>
     <p>{e(p["care"])}</p>
-    <h2>Questions</h2>
-    <div class="faq-inline">{faq_html(x["faq"])}</div>
+    {f'<h2>Questions</h2><div class="faq-inline">{faq_html(x["faq"])}</div>' if x.get("faq") else ""}
   </div>
 </article>
 <section class="collection more" aria-labelledby="h-more">
@@ -437,14 +472,14 @@ def build_product(p):
             "url": p["etsy"],
             "priceCurrency": "EUR",
             "price": p["price"],
-            "availability": "https://schema.org/InStock",
+            "availability": "https://schema.org/" + ("SoldOut" if p.get("sold_out") else "InStock"),
             "itemCondition": "https://schema.org/NewCondition",
             "seller": {"@id": DOMAIN + "/#org"},
         },
     }
     og_extra = (f'<meta property="product:price:amount" content="{p["price"]}">\n'
                 f'<meta property="product:price:currency" content="EUR">\n'
-                f'<meta property="product:availability" content="in stock">\n'
+                f'<meta property="product:availability" content="{"out of stock" if p.get("sold_out") else "in stock"}">\n'
                 f'<meta property="product:brand" content="{SITE}">\n'
                 + preload(main[0], main[2], "(max-width: 900px) 100vw, 640px"))
     path = f"/{p['slug']}/"
@@ -456,11 +491,13 @@ def build_product(p):
 # ---------------------------------------------------------------- category pages
 def build_category(c):
     items = [BY_SLUG[s] for s in c["products"]]
+    if not items:
+        return
     trail = [("Home", "/"), (c["nav"], f"/{c['slug']}/")]
     also = ""
     if c["also"]:
         s, text = c["also"]
-        also = f'<p class="also">{e(text)} <a class="more-link" href="/{s}/">{e(BY_SLUG[s]["name"])} →</a></p>'
+        also = "" if s not in BY_SLUG else f'<p class="also">{e(text)} <a class="more-link" href="/{s}/">{e(BY_SLUG[s]["name"])} →</a></p>'
     guides = "".join(f'<li><a href="/{g["slug"]}/">{e(g["h1"])}</a></li>' for g in GUIDES)
     body = f"""
 {crumbs_html(trail)}
@@ -498,6 +535,8 @@ def build_category(c):
 
 # ---------------------------------------------------------------- articles (guides + about)
 def feature(slug, text):
+    if slug not in BY_SLUG:
+        return ""                      # no longer on Etsy
     p = BY_SLUG[slug]
     stem, alt, size = p["_img"][0]
     return f"""
@@ -508,7 +547,7 @@ def feature(slug, text):
     <p>{e(text)}</p>
     <p class="feature-foot"><span class="price">{price_html(p)}</span>
       <a class="btn btn-outline btn-sm" href="/{slug}/">Details</a>
-      <a class="btn btn-red btn-sm" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a></p>
+      {buy_button(p, "btn-sm")}</p>
   </div>
 </div>"""
 
@@ -526,7 +565,7 @@ def blocks_html(blocks):
 
 
 def build_guide(g):
-    lead = BY_SLUG[g["image"]]["_img"][0]
+    lead = lead_img(g["image"])
     trail = [("Home", "/"), (g["h1"], f"/{g['slug']}/")]
     others = "".join(f'<li><a href="/{o["slug"]}/">{e(o["h1"])}</a></li>' for o in GUIDES if o is not g)
     cats = "".join(f'<li><a href="/{c["slug"]}/">{e(c["h1"])}</a></li>' for c in CATEGORIES)
@@ -541,7 +580,7 @@ def build_guide(g):
   <ul class="inline-links">{cats}{others}</ul>
 </article>
 {CTA}"""
-    slugs = [b[1] for b in g["body"] if b[0] == "product"]
+    slugs = [b[1] for b in g["body"] if b[0] == "product" and b[1] in BY_SLUG]
     jsonld = [
         {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["meta"],
          "image": [f"{DOMAIN}/img/{lead[0]}.jpg"], "datePublished": g["date"], "dateModified": TODAY,
@@ -583,7 +622,7 @@ def build_extras():
     logo = Image.open(SRC / "raw/shop-icon.jpg").convert("RGB")
     for s, name in ((512, "img/logo-512.png"), (180, "apple-touch-icon.png"), (64, "favicon.png")):
         logo.resize((s, s), Image.LANCZOS).save(OUT / name, optimize=True)
-    (OUT / "CNAME").write_text("mainstreetwonders.com\n")
+    (OUT / "CNAME").write_text("mainstreetwonders.com")
     (OUT / ".nojekyll").write_text("")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
 
@@ -637,6 +676,12 @@ def main():
     build_about()
     build_extras()
     build_sitemap()
+    # remove pages of products that have left Etsy
+    live = {path.strip("/") for path, _ in PAGES}
+    for d in OUT.iterdir():
+        if d.is_dir() and (d / "index.html").exists() and d.name not in live:
+            shutil.rmtree(d)
+            print("removed page:", d.name)
     stale = OUT / "img/logo-96.png"
     stale.unlink(missing_ok=True)
     n = sum(1 for _ in OUT.rglob("*") if _.is_file())
