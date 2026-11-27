@@ -557,13 +557,11 @@ def build_guide(g):
 
 
 def build_about():
-    img = BY_SLUG["space-mountain-desk-lamp"]["_img"][3]
     trail = [("Home", "/"), ("About", "/about/")]
     body = f"""
 {crumbs_html(trail)}
 <article class="wrap article">
   <h1>{e(ABOUT["h1"])}</h1>
-  <div class="article-lead">{picture(img[0], img[1], img[2], "(max-width: 820px) 100vw, 780px", eager=True)}</div>
   {blocks_html(ABOUT["body"])}
   <h2>Find us</h2>
   <ul class="inline-links">
@@ -575,8 +573,7 @@ def build_about():
 {CTA}"""
     jsonld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": ABOUT["h1"], "url": DOMAIN + "/about/",
                "mainEntity": ORG}, crumbs_ld(trail)]
-    write("/about/", page("/about/", ABOUT["title"], ABOUT["meta"], body, f"/img/{img[0]}.jpg", jsonld,
-                          images=[img[0]]))
+    write("/about/", page("/about/", ABOUT["title"], ABOUT["meta"], body, "/img/logo-512.png", jsonld))
 
 
 # ---------------------------------------------------------------- extras
