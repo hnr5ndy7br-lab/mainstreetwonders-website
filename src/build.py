@@ -16,9 +16,9 @@ from PIL import Image, ImageOps
 
 from content import ABOUT, CATEGORIES, EXTRA, GUIDES
 from etsy_sync import merge
-from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEWS, SECTIONS
+from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, SECTIONS
 
-PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
+PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS, REVIEW_OVERRIDES)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
 
 SRC = Path(__file__).parent
 OUT = Path(os.environ.get("MSW_OUT") or SRC.parent / "docs")
@@ -623,7 +623,8 @@ def build_about():
 def build_extras():
     logo = Image.open(SRC / "raw/shop-icon.jpg").convert("RGB")
     for s, name in ((512, "img/logo-512.png"), (180, "apple-touch-icon.png"), (64, "favicon.png")):
-        logo.resize((s, s), Image.LANCZOS).save(OUT / name, optimize=True)
+        if not (OUT / name).exists():   # written once; re-encoding on another Pillow version only churns bytes
+            logo.resize((s, s), Image.LANCZOS).save(OUT / name, optimize=True)
     (OUT / "CNAME").write_text("mainstreetwonders.com")
     (OUT / ".nojekyll").write_text("")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")

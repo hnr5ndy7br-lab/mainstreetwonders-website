@@ -84,7 +84,7 @@ def _listing_record(l, imgs):
         "images": [i["url_fullxfull"] for i in imgs[:MAX_IMAGES]],
         "image_alts": [i.get("alt_text") or "" for i in imgs[:MAX_IMAGES]],
         # any sale/discount fields Etsy returns are kept so the build can use them if present
-        "sale": {k: v for k, v in l.items() if "sale" in k.lower() or "discount" in k.lower()},
+        "sale": {k: v for k, v in l.items() if re.search(r"(^|_)(sale|discount)", k.lower()) and "after_sales" not in k.lower()},
     }
 
 
@@ -146,6 +146,7 @@ def fetch(watch_ids=()):
         "listing_id": r.get("listing_id"),
         "rating": r.get("rating"),
         "text": (r.get("review") or "").strip(),
+        "language": r.get("language"),
         "created": r.get("created_timestamp") or r.get("create_timestamp"),
     } for r in reviews]
 
@@ -243,7 +244,7 @@ def auto_product(l):
     )
 
 
-def merge(products, reviews_fallback):
+def merge(products, reviews_fallback, overrides=None):
     """Apply etsy.json to the catalogue. Returns (products, reviews). Without etsy.json, returns the inputs."""
     if not DATA.exists():
         return products, reviews_fallback
@@ -276,9 +277,14 @@ def merge(products, reviews_fallback):
     for r in sorted(data["reviews"], key=lambda r: r.get("created") or 0, reverse=True):
         if (r.get("rating") or 0) < 4 or not r["text"]:
             continue
-        who, item = names.get(r["text"].lower(), ("Etsy buyer", None))
+        text = r["text"]
+        if overrides and text in overrides:
+            who, text = overrides[text]
+            item = None
+        else:
+            who, item = names.get(text.lower(), ("Etsy buyer", None))
         item = item or by_id.get(r.get("listing_id")) or "Main Street Wonders"
-        revs.append((who, item, r["text"]))
+        revs.append((who, item, text))
     return out, (revs[:8] or reviews_fallback)
 
 

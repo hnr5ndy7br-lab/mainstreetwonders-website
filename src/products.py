@@ -263,6 +263,12 @@ REVIEWS = [
     ("Cathy", "Spaceship Earth Desk Lamp", "Items of great quality and friendly seller"),
 ]
 
+# Reviews Etsy returns in another language: original text -> (buyer name, English text shown on the site)
+REVIEW_OVERRIDES = {
+    "Velocissimo nella spedizione, lampada bellissima curata in tutti i dettagli!":
+        ("Sarah", "Very fast shipping, beautiful lamp with attention to every detail!"),
+}
+
 FAQ = [
     ("Where do I buy?",
      "Every product is sold through our Etsy shop, so checkout, payment and order tracking are handled by Etsy. Each “Buy on Etsy” button takes you straight to that product's listing."),
