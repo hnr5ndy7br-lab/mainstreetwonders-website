@@ -24,6 +24,7 @@ SRC = Path(__file__).parent
 OUT = Path(os.environ.get("MSW_OUT") or SRC.parent / "docs")
 DOMAIN = "https://mainstreetwonders.com"
 SITE = "Main Street Wonders"
+UMAMI_ID = ""   # Umami Cloud website ID (public, not a secret); empty = no analytics
 WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
@@ -146,8 +147,8 @@ def card(p, heading="h3", sizes="(max-width: 640px) 100vw, (max-width: 1100px) 5
 
 def buy_button(p, size=""):
     if p.get("sold_out"):
-        return f'<a class="btn btn-outline {size}" href="{ETSY_SHOP}" rel="noopener">See the shop <span aria-hidden="true">↗</span></a>'
-    return f'<a class="btn btn-red {size}" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a>'
+        return f'<a class="btn btn-outline {size}" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop" data-umami-event-from="{e(p["name"])} (sold out)">See the shop <span aria-hidden="true">↗</span></a>'
+    return f'<a class="btn btn-red {size}" href="{p["etsy"]}" rel="noopener" data-umami-event="Buy on Etsy" data-umami-event-product="{e(p["name"])}">Buy on Etsy <span aria-hidden="true">↗</span></a>'
 
 
 def grid(items):
@@ -163,8 +164,8 @@ CTA = f"""
     <h2>Bring a wonder home</h2>
     <p>Every piece is sold through our Etsy shop, with secure checkout and tracked shipping across the EU.</p>
     <div class="hero-ctas">
-      <a class="btn btn-gold" href="{ETSY_SHOP}" rel="noopener">Shop on Etsy <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-ghost" href="{INSTAGRAM}" rel="noopener">Follow on Instagram</a>
+      <a class="btn btn-gold" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Shop on Etsy <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="{INSTAGRAM}" rel="noopener" data-umami-event="Instagram">Follow on Instagram</a>
     </div>
   </div>
 </section>"""
@@ -228,7 +229,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
       <a href="/{GUIDES[0]["slug"]}/">Gift ideas</a>
       <a href="/about/">About</a>
     </nav>
-    <a class="btn btn-red btn-sm" href="{ETSY_SHOP}" rel="noopener">Etsy shop</a>
+    <a class="btn btn-red btn-sm" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Etsy shop</a>
   </div>
 </header>
 <main id="main">
@@ -253,8 +254,8 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
       </ul>
       <p class="footer-h footer-h2">Follow</p>
       <ul>
-        <li><a href="{ETSY_SHOP}" rel="noopener">Etsy: TheMainStreetWonders</a></li>
-        <li><a href="{INSTAGRAM}" rel="noopener">Instagram: @mainstreetwonders</a></li>
+        <li><a href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Etsy: TheMainStreetWonders</a></li>
+        <li><a href="{INSTAGRAM}" rel="noopener" data-umami-event="Instagram">Instagram: @mainstreetwonders</a></li>
       </ul>
     </div>
   </div>
@@ -265,6 +266,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
   </div>
 </footer>
 <script src="/site.js?v={ASSET_V}" defer></script>
+{f'<script defer src="https://cloud.umami.is/script.js" data-website-id="{UMAMI_ID}" data-domains="mainstreetwonders.com,www.mainstreetwonders.com"></script>' if UMAMI_ID else ""}
 </body>
 </html>
 """
@@ -323,7 +325,7 @@ def build_home():
     <p class="lede">Disney park inspired lamps, coasters and 3D printed park maps from Disneyland Paris and Walt Disney World, made by hand in Lisbon and shipped across the EU.</p>
     <div class="hero-ctas">
       <a class="btn btn-gold" href="#lamps">See the collection</a>
-      <a class="btn btn-ghost" href="{ETSY_SHOP}" rel="noopener">Our Etsy shop <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Our Etsy shop <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
@@ -606,8 +608,8 @@ def build_about():
   {blocks_html(ABOUT["body"])}
   <h2>Find us</h2>
   <ul class="inline-links">
-    <li><a href="{ETSY_SHOP}" rel="noopener">Our Etsy shop</a></li>
-    <li><a href="{INSTAGRAM}" rel="noopener">@mainstreetwonders on Instagram</a></li>
+    <li><a href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Our Etsy shop</a></li>
+    <li><a href="{INSTAGRAM}" rel="noopener" data-umami-event="Instagram">@mainstreetwonders on Instagram</a></li>
     {"".join(f'<li><a href="/{c["slug"]}/">{e(c["h1"])}</a></li>' for c in CATEGORIES)}
   </ul>
 </article>
@@ -631,7 +633,7 @@ def build_extras():
   <h1>This path leads off the map</h1>
   <p>The page you were looking for isn't here. Head back to Main Street:</p>
   <div class="hero-ctas"><a class="btn btn-red" href="/">Back to the shop</a>
-  <a class="btn btn-outline" href="{ETSY_SHOP}" rel="noopener">Etsy shop ↗</a></div>
+  <a class="btn btn-outline" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Etsy shop ↗</a></div>
 </section>"""
     (OUT / "404.html").write_text(page("/404.html", f"Page not found | {SITE}", "Page not found.", body,
                                        "/img/logo-512.png", [], '<meta name="robots" content="noindex">\n'))
