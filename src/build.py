@@ -1,0 +1,649 @@
+#!/usr/bin/env python3
+"""Build mainstreetwonders.com into ../docs (static HTML, ready for GitHub Pages).
+
+    python3 build.py          # rebuild everything (images are cached)
+
+Catalogue: products.py.  SEO copy (product extras, category pages, gift guides, About): content.py.
+"""
+import html
+import json
+import shutil
+from datetime import date
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+from content import ABOUT, CATEGORIES, EXTRA, GUIDES
+from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEWS, SECTIONS
+
+SRC = Path(__file__).parent
+OUT = SRC.parent / "docs"
+DOMAIN = "https://mainstreetwonders.com"
+SITE = "Main Street Wonders"
+WIDTHS = (480, 800, 1200, 1800)
+TODAY = date.today().isoformat()
+BY_SLUG = {p["slug"]: p for p in PRODUCTS}
+CAT_OF = {s: c["slug"] for c in CATEGORIES for s in c["products"]}   # product slug -> category page
+PAGES = []                                                    # (path, [image stems]) for the sitemap
+
+e = html.escape
+
+
+# ---------------------------------------------------------------- images
+def make_image(src: Path, stem: str):
+    """Write stem-<w>.webp for each width (+ stem.jpg for social cards). Returns (w, h) of the largest."""
+    out = OUT / "img"
+    out.mkdir(parents=True, exist_ok=True)
+    targets = [out / f"{stem}-{w}.webp" for w in WIDTHS] + [out / f"{stem}.jpg"]
+    if not all(t.exists() and t.stat().st_mtime >= src.stat().st_mtime for t in targets):
+        im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        for w in WIDTHS:
+            r = im.copy()
+            if r.width > w:
+                r = r.resize((w, round(r.height * w / r.width)), Image.LANCZOS)
+            r.save(out / f"{stem}-{w}.webp", "WEBP", quality=88, method=6)
+        j = im.copy()
+        j.thumbnail((1200, 1200), Image.LANCZOS)
+        j.save(out / f"{stem}.jpg", "JPEG", quality=84, optimize=True, progressive=True)
+    return Image.open(out / f"{stem}-{WIDTHS[-1]}.webp").size
+
+
+def srcset(stem, w):
+    """One entry per real width: files at or above the source width are all the same size, keep the first."""
+    out = []
+    for x in WIDTHS:
+        out.append(f"/img/{stem}-{x}.webp {min(x, w)}w")
+        if x >= w:
+            break
+    return ", ".join(out)
+
+
+def picture(stem, alt, size, sizes, cls="", eager=False):
+    w, h = size
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img class="{cls}" src="/img/{stem}-1200.webp" srcset="{srcset(stem, w)}" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{e(alt)}" {load} decoding="async">')
+
+
+def preload(stem, size, sizes):
+    return (f'<link rel="preload" as="image" href="/img/{stem}-1200.webp" imagesrcset="{srcset(stem, size[0])}" '
+            f'imagesizes="{sizes}" fetchpriority="high">\n')
+
+
+# ---------------------------------------------------------------- shared bits
+def ld_script(objs):
+    return "\n".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in objs)
+
+
+def faq_html(items):
+    return "".join(f"""
+<details class="faq-item">
+  <summary>{e(q)}</summary>
+  <p>{e(a)}</p>
+</details>""" for q, a in items)
+
+
+def faq_ld(items):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+
+
+def crumbs_ld(trail):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": DOMAIN + u} for i, (n, u) in enumerate(trail)]}
+
+
+def crumbs_html(trail):
+    parts = [f'<a href="{u}">{e(n)}</a>' for n, u in trail[:-1]] + [f"<span>{e(trail[-1][0])}</span>"]
+    sep = ' <span aria-hidden="true">/</span> '
+    return f'<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb">{sep.join(parts)}</nav></div>'
+
+
+def price_html(p):
+    pre = '<span class="from">from</span> ' if p["price_note"] == "from" else ""
+    return f'{pre}€{p["price"].removesuffix(".00")}'
+
+
+def card(p, heading="h3", sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 380px"):
+    stem, alt, size = p["_img"][0]
+    return f"""
+<article class="card">
+  <a class="card-media" href="/{p["slug"]}/" tabindex="-1" aria-hidden="true">
+    {picture(stem, alt, size, sizes)}
+  </a>
+  <div class="card-body">
+    <{heading} class="card-title"><a href="/{p["slug"]}/">{e(p["name"])}</a></{heading}>
+    <p class="card-text">{e(p["short"])}</p>
+    <div class="card-foot">
+      <span class="price">{price_html(p)}</span>
+      <a class="btn btn-red btn-sm" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</article>"""
+
+
+def grid(items):
+    if len(items) == 2:
+        return f'<div class="grid grid-2">{"".join(card(p, sizes="(max-width: 640px) 100vw, 580px") for p in items)}</div>'
+    return f'<div class="grid">{"".join(card(p) for p in items)}</div>'
+
+
+CTA = f"""
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <h2>Bring a wonder home</h2>
+    <p>Every piece is sold through our Etsy shop, with secure checkout and tracked shipping across the EU.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-gold" href="{ETSY_SHOP}" rel="noopener">Shop on Etsy <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="{INSTAGRAM}" rel="noopener">Follow on Instagram</a>
+    </div>
+  </div>
+</section>"""
+
+ORG = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": DOMAIN + "/#org",
+    "name": SITE,
+    "url": DOMAIN + "/",
+    "logo": DOMAIN + "/img/logo-512.png",
+    "description": "Disney park inspired lamps, coasters and 3D printed park maps, designed and made by hand in Lisbon, Portugal.",
+    "address": {"@type": "PostalAddress", "addressLocality": "Lisbon", "addressCountry": "PT"},
+    "founder": {"@type": "Person", "name": "Bernardo"},
+    "areaServed": "European Union",
+    "sameAs": [ETSY_SHOP, INSTAGRAM],
+}
+
+
+# ---------------------------------------------------------------- page shell
+def page(path, title, description, body, og_image, jsonld, extra_head="", og_type="website", images=()):
+    PAGES.append((path, list(images)))
+    url = DOMAIN + path
+    suffix = f" | {SITE}"
+    if title.endswith(suffix) and len(title) > 65:   # keep keywords visible; Google shows the site name anyway
+        title = title[: -len(suffix)]
+    nav = "".join(f'<a href="/{c["slug"]}/">{e(c["nav"])}</a>' for c in CATEGORIES)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="{url}">
+<meta property="og:site_name" content="{SITE}">
+<meta property="og:locale" content="en_GB">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{DOMAIN}{og_image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#BD0016">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v={TODAY}">
+{extra_head}{ld_script(jsonld)}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="{SITE} home"><span>Main Street <em>Wonders</em></span></a>
+    <nav class="nav" aria-label="Main">
+      {nav}
+      <a href="/{GUIDES[0]["slug"]}/">Gift ideas</a>
+      <a href="/about/">About</a>
+    </nav>
+    <a class="btn btn-red btn-sm" href="{ETSY_SHOP}" rel="noopener">Etsy shop</a>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-brand">Main Street Wonders</p>
+      <p>Park-inspired lamps, coasters and maps, designed and 3D printed by hand in Lisbon, Portugal. Shipping across the European Union.</p>
+    </div>
+    <div>
+      <p class="footer-h">Shop</p>
+      <ul>{"".join(f'<li><a href="/{p["slug"]}/">{e(p["name"])}</a></li>' for p in PRODUCTS)}</ul>
+    </div>
+    <div>
+      <p class="footer-h">Explore</p>
+      <ul>
+        {"".join(f'<li><a href="/{c["slug"]}/">{e(c["title"].split(",")[0])}</a></li>' for c in CATEGORIES)}
+        {"".join(f'<li><a href="/{g["slug"]}/">{e(g["h1"])}</a></li>' for g in GUIDES)}
+        <li><a href="/about/">About us</a></li>
+      </ul>
+      <p class="footer-h footer-h2">Follow</p>
+      <ul>
+        <li><a href="{ETSY_SHOP}" rel="noopener">Etsy: TheMainStreetWonders</a></li>
+        <li><a href="{INSTAGRAM}" rel="noopener">Instagram: @mainstreetwonders</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap fine">
+    <p>Unofficial fan-made products, not affiliated with, licensed or endorsed by The Walt Disney Company. Disney, Disneyland and the names of parks and attractions are trademarks of their owners and are used only to describe what each piece is inspired by.</p>
+    <p>© {date.today().year} Main Street Wonders · Lisbon, Portugal</p>
+  </div>
+</footer>
+<script src="/site.js?v={TODAY}" defer></script>
+</body>
+</html>
+"""
+
+
+def write(path, html_):
+    f = OUT / path.strip("/") / "index.html" if path != "/" else OUT / "index.html"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(html_)
+
+
+# ---------------------------------------------------------------- home
+def build_home():
+    hero = BY_SLUG["sleeping-beauty-castle-lamp"]["_img"][0]
+    story = make_image(BY_SLUG["sleeping-beauty-castle-lamp"]["images"][3][0], "story-castle-unlit")
+    cat_for_section = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
+    more_label = {"lamps": "All lamps", "park-atlas": "More about Park Atlas", "coasters": "All coasters"}
+
+    sections = []
+    for key, title, blurb in SECTIONS:
+        items = [p for p in PRODUCTS if p["section"] == key]
+        cat = cat_for_section.get(key)
+        link = f' <a class="more-link" href="/{cat}/">{more_label[cat]} →</a>' if cat else ""
+        sections.append(f"""
+<section class="collection" id="{key}" aria-labelledby="h-{key}">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="h-{key}">{e(title)}</h2>
+      <p>{e(blurb)}{link}</p>
+    </div>
+    {grid(items)}
+  </div>
+</section>""")
+
+    guide_cards = "".join(f"""
+<a class="guide-card" href="/{g["slug"]}/">
+  {picture(BY_SLUG[g["image"]]["_img"][0][0], "", BY_SLUG[g["image"]]["_img"][0][2], "(max-width: 640px) 100vw, 560px")}
+  <span class="guide-card-text"><span class="guide-card-title">{e(g["h1"])}</span>
+  <span>{e(g["meta"].split(":")[0])} →</span></span>
+</a>""" for g in GUIDES)
+
+    reviews = "".join(f"""
+<figure class="review">
+  <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+  <blockquote>“{e(text)}”</blockquote>
+  <figcaption>{e(who)} <span>on the {e(item)}</span></figcaption>
+</figure>""" for who, item, text in REVIEWS)
+
+    body = f"""
+<section class="hero">
+  <div class="hero-photo">
+    {picture(hero[0], hero[1], hero[2], "100vw", eager=True)}
+  </div>
+  <div class="wrap hero-copy">
+    <h1>Wonders of history, discovery &amp; ageless fantasy</h1>
+    <p class="lede">Disney park inspired lamps, coasters and 3D printed park maps from Disneyland Paris and Walt Disney World, made by hand in Lisbon and shipped across the EU.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-gold" href="#lamps">See the collection</a>
+      <a class="btn btn-ghost" href="{ETSY_SHOP}" rel="noopener">Our Etsy shop <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<p class="trust wrap">Rated 5.0 on Etsy · Handmade in Lisbon · Tracked shipping across the EU · Secure checkout through Etsy</p>
+
+{"".join(sections)}
+
+<section class="collection guides" aria-labelledby="h-guides">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="h-guides">Gift ideas</h2>
+      <p>Shopping for a Disney fan? Start here.</p>
+    </div>
+    <div class="guide-grid">{guide_cards}</div>
+  </div>
+</section>
+
+<section class="story" id="story" aria-labelledby="h-story">
+  <div class="wrap story-grid">
+    <div class="story-media">
+      {picture("story-castle-unlit", "The castle lamp switched off: white 3D printed towers and spires", story, "(max-width: 900px) 100vw, 520px")}
+    </div>
+    <div class="story-copy">
+      <h2 id="h-story">The magic of Main Street doesn't have to end when you leave the park</h2>
+      <p>Every visit to a park begins the same way: you step onto Main Street and something changes. The smell of popcorn, the warm glow of the shopfront lights, the feeling that something wonderful is just around the corner.</p>
+      <p>Main Street Wonders is a small independent shop in Lisbon. We design every piece ourselves and 3D print it by hand in plant-based PLA. We're not a factory: we're fans, makers and storytellers, and every piece is a small part of a bigger story.</p>
+      <p class="sign">Bernardo, founder and designer</p>
+      <p><a class="more-link" href="/about/">More about us and how our pieces are made →</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="reviews" aria-labelledby="h-reviews">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="h-reviews">What customers say</h2>
+      <p>Reviews from our Etsy shop.</p>
+    </div>
+    <div class="review-grid">{reviews}</div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="h-faq">
+  <div class="wrap faq-wrap">
+    <h2 id="h-faq">Questions</h2>
+    {faq_html(FAQ)}
+  </div>
+</section>
+{CTA}"""
+
+    jsonld = [
+        ORG,
+        {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": DOMAIN + "/",
+         "publisher": {"@id": DOMAIN + "/#org"}},
+        {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "url": f"{DOMAIN}/{p['slug']}/", "name": p["name"]}
+            for i, p in enumerate(PRODUCTS)]},
+        faq_ld(FAQ),
+    ]
+    write("/", page("/", "Main Street Wonders | Disney Park Inspired Lamps, Coasters & Park Maps",
+                    "Disneyland Paris and Walt Disney World inspired lamps, coasters and 3D printed park maps, "
+                    "designed and handmade in Lisbon, Portugal. Shipped across the EU.",
+                    body, f"/img/{hero[0]}.jpg", jsonld, extra_head=preload(hero[0], hero[2], "100vw"),
+                    images=[hero[0]] + [p["_img"][0][0] for p in PRODUCTS]))
+
+
+# ---------------------------------------------------------------- product pages
+def build_product(p):
+    x = EXTRA[p["slug"]]
+    imgs = p["_img"]
+    main = imgs[0]
+    cat = CAT_OF.get(p["slug"])
+    if cat:
+        c = next(c for c in CATEGORIES if c["slug"] == cat)
+        trail = [("Home", "/"), (c["nav"], f"/{cat}/"), (p["name"], f"/{p['slug']}/")]
+    else:
+        trail = [("Home", "/"), (p["name"], f"/{p['slug']}/")]
+    thumbs = "".join(
+        f'<li><button type="button" class="thumb{" is-active" if i == 0 else ""}" '
+        f'data-src="/img/{s}-1200.webp" data-srcset="{srcset(s, sz[0])}" '
+        f'data-alt="{e(a)}" aria-label="Show photo {i + 1}">'
+        f'<img src="/img/{s}-480.webp" width="96" height="72" alt="" loading="lazy"></button></li>'
+        for i, (s, a, sz) in enumerate(imgs))
+    specs = "".join(f"<tr><th scope=\"row\">{e(k)}</th><td>{e(v)}</td></tr>" for k, v in x["specs"])
+    intro = "".join(f"<p>{e(t)}</p>" for t in p["intro"])
+    others = [q for q in PRODUCTS if q is not p]
+    others.sort(key=lambda q: q["section"] != p["section"])   # same section first
+    more = "".join(card(q) for q in others[:3])
+
+    body = f"""
+{crumbs_html(trail)}
+<article class="wrap product">
+  <div class="gallery">
+    <div class="gallery-main">
+      {picture(main[0], main[1], main[2], "(max-width: 900px) 100vw, 640px", cls="js-main", eager=True)}
+    </div>
+    <ul class="thumbs">{thumbs}</ul>
+  </div>
+  <div class="product-info">
+    <h1>{e(p["name"])}</h1>
+    <p class="tagline">“{e(p["tagline"])}”</p>
+    <p class="product-price">{price_html(p)}</p>
+    <a class="btn btn-red btn-lg" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a>
+    <p class="buy-note">Secure checkout on Etsy · Handmade in Lisbon · Ships across the EU with tracking</p>
+    <div class="prose">{intro}</div>
+    <h2>Specifications</h2>
+    <table class="specs"><tbody>{specs}</tbody></table>
+    <h2>A gift for</h2>
+    <p>{e(x["gift"])}</p>
+    <h2>Care</h2>
+    <p>{e(p["care"])}</p>
+    <h2>Questions</h2>
+    <div class="faq-inline">{faq_html(x["faq"])}</div>
+  </div>
+</article>
+<section class="collection more" aria-labelledby="h-more">
+  <div class="wrap">
+    <div class="section-head"><h2 id="h-more">You might also like</h2></div>
+    <div class="grid">{more}</div>
+  </div>
+</section>"""
+
+    sku = p["etsy"].split("/listing/")[1].split("/")[0]
+    product_ld = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": p["name"],
+        "description": " ".join(p["intro"]),
+        "image": [f"{DOMAIN}/img/{s}.jpg" for s, *_ in imgs[:5]],
+        "brand": {"@type": "Brand", "name": SITE},
+        "manufacturer": {"@id": DOMAIN + "/#org"},
+        "sku": sku,
+        "material": "PLA",
+        "countryOfOrigin": "PT",
+        "category": next(t for k, t, _ in SECTIONS if k == p["section"]),
+        "url": f"{DOMAIN}/{p['slug']}/",
+        "offers": {
+            "@type": "Offer",
+            "url": p["etsy"],
+            "priceCurrency": "EUR",
+            "price": p["price"],
+            "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {"@id": DOMAIN + "/#org"},
+        },
+    }
+    og_extra = (f'<meta property="product:price:amount" content="{p["price"]}">\n'
+                f'<meta property="product:price:currency" content="EUR">\n'
+                f'<meta property="product:availability" content="in stock">\n'
+                f'<meta property="product:brand" content="{SITE}">\n'
+                + preload(main[0], main[2], "(max-width: 900px) 100vw, 640px"))
+    path = f"/{p['slug']}/"
+    write(path, page(path, f'{x["seo_title"]} | {SITE}', x["meta"], body, f"/img/{main[0]}.jpg",
+                     [product_ld, crumbs_ld(trail), faq_ld(x["faq"])], extra_head=og_extra, og_type="product",
+                     images=[s for s, *_ in imgs]))
+
+
+# ---------------------------------------------------------------- category pages
+def build_category(c):
+    items = [BY_SLUG[s] for s in c["products"]]
+    trail = [("Home", "/"), (c["nav"], f"/{c['slug']}/")]
+    also = ""
+    if c["also"]:
+        s, text = c["also"]
+        also = f'<p class="also">{e(text)} <a class="more-link" href="/{s}/">{e(BY_SLUG[s]["name"])} →</a></p>'
+    guides = "".join(f'<li><a href="/{g["slug"]}/">{e(g["h1"])}</a></li>' for g in GUIDES)
+    body = f"""
+{crumbs_html(trail)}
+<section class="wrap cat-head">
+  <h1>{e(c["h1"])}</h1>
+  {"".join(f"<p>{e(t)}</p>" for t in c["intro"])}
+</section>
+<section class="collection cat-grid" aria-label="{e(c["nav"])}">
+  <div class="wrap">
+    {grid(items)}
+    {also}
+  </div>
+</section>
+<section class="faq" aria-labelledby="h-cfaq">
+  <div class="wrap faq-wrap">
+    <h2 id="h-cfaq">Questions</h2>
+    {faq_html(c["faq"])}
+    <p class="also">Gift guides: </p><ul class="inline-links">{guides}</ul>
+  </div>
+</section>
+{CTA}"""
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "CollectionPage", "name": c["title"], "url": f"{DOMAIN}/{c['slug']}/",
+         "description": c["meta"], "isPartOf": {"@type": "WebSite", "name": SITE, "url": DOMAIN + "/"},
+         "mainEntity": {"@type": "ItemList", "itemListElement": [
+             {"@type": "ListItem", "position": i + 1, "url": f"{DOMAIN}/{p['slug']}/", "name": p["name"]}
+             for i, p in enumerate(items)]}},
+        crumbs_ld(trail),
+        faq_ld(c["faq"]),
+    ]
+    path = f"/{c['slug']}/"
+    write(path, page(path, f'{c["title"]} | {SITE}', c["meta"], body, f"/img/{items[0]['_img'][0][0]}.jpg",
+                     jsonld, images=[p["_img"][0][0] for p in items]))
+
+
+# ---------------------------------------------------------------- articles (guides + about)
+def feature(slug, text):
+    p = BY_SLUG[slug]
+    stem, alt, size = p["_img"][0]
+    return f"""
+<div class="feature">
+  <a class="feature-media" href="/{slug}/">{picture(stem, alt, size, "(max-width: 760px) 100vw, 320px")}</a>
+  <div class="feature-body">
+    <h3><a href="/{slug}/">{e(p["name"])}</a></h3>
+    <p>{e(text)}</p>
+    <p class="feature-foot"><span class="price">{price_html(p)}</span>
+      <a class="btn btn-outline btn-sm" href="/{slug}/">Details</a>
+      <a class="btn btn-red btn-sm" href="{p["etsy"]}" rel="noopener">Buy on Etsy <span aria-hidden="true">↗</span></a></p>
+  </div>
+</div>"""
+
+
+def blocks_html(blocks):
+    out = []
+    for b in blocks:
+        if b[0] == "p":
+            out.append(f"<p>{e(b[1])}</p>")
+        elif b[0] == "h2":
+            out.append(f"<h2>{e(b[1])}</h2>")
+        elif b[0] == "product":
+            out.append(feature(b[1], b[2]))
+    return "\n".join(out)
+
+
+def build_guide(g):
+    lead = BY_SLUG[g["image"]]["_img"][0]
+    trail = [("Home", "/"), (g["h1"], f"/{g['slug']}/")]
+    others = "".join(f'<li><a href="/{o["slug"]}/">{e(o["h1"])}</a></li>' for o in GUIDES if o is not g)
+    cats = "".join(f'<li><a href="/{c["slug"]}/">{e(c["h1"])}</a></li>' for c in CATEGORIES)
+    body = f"""
+{crumbs_html(trail)}
+<article class="wrap article">
+  <h1>{e(g["h1"])}</h1>
+  <p class="byline">By Main Street Wonders · <time datetime="{g["date"]}">{date.fromisoformat(g["date"]).strftime("%-d %B %Y")}</time></p>
+  <div class="article-lead">{picture(lead[0], lead[1], lead[2], "(max-width: 820px) 100vw, 780px", eager=True)}</div>
+  {blocks_html(g["body"])}
+  <h2>Keep browsing</h2>
+  <ul class="inline-links">{cats}{others}</ul>
+</article>
+{CTA}"""
+    slugs = [b[1] for b in g["body"] if b[0] == "product"]
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["meta"],
+         "image": [f"{DOMAIN}/img/{lead[0]}.jpg"], "datePublished": g["date"], "dateModified": TODAY,
+         "author": {"@id": DOMAIN + "/#org", "@type": "Organization", "name": SITE},
+         "publisher": {"@id": DOMAIN + "/#org", "@type": "Organization", "name": SITE,
+                       "logo": {"@type": "ImageObject", "url": DOMAIN + "/img/logo-512.png"}},
+         "mainEntityOfPage": f"{DOMAIN}/{g['slug']}/",
+         "mentions": [{"@type": "Product", "name": BY_SLUG[s]["name"], "url": f"{DOMAIN}/{s}/"} for s in slugs]},
+        crumbs_ld(trail),
+    ]
+    path = f"/{g['slug']}/"
+    write(path, page(path, f'{g["title"]} | {SITE}', g["meta"], body, f"/img/{lead[0]}.jpg", jsonld,
+                     extra_head=preload(lead[0], lead[2], "(max-width: 820px) 100vw, 780px"), og_type="article",
+                     images=[lead[0]] + [BY_SLUG[s]["_img"][0][0] for s in slugs]))
+
+
+def build_about():
+    img = BY_SLUG["space-mountain-desk-lamp"]["_img"][3]
+    trail = [("Home", "/"), ("About", "/about/")]
+    body = f"""
+{crumbs_html(trail)}
+<article class="wrap article">
+  <h1>{e(ABOUT["h1"])}</h1>
+  <div class="article-lead">{picture(img[0], img[1], img[2], "(max-width: 820px) 100vw, 780px", eager=True)}</div>
+  {blocks_html(ABOUT["body"])}
+  <h2>Find us</h2>
+  <ul class="inline-links">
+    <li><a href="{ETSY_SHOP}" rel="noopener">Our Etsy shop</a></li>
+    <li><a href="{INSTAGRAM}" rel="noopener">@mainstreetwonders on Instagram</a></li>
+    {"".join(f'<li><a href="/{c["slug"]}/">{e(c["h1"])}</a></li>' for c in CATEGORIES)}
+  </ul>
+</article>
+{CTA}"""
+    jsonld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": ABOUT["h1"], "url": DOMAIN + "/about/",
+               "mainEntity": ORG}, crumbs_ld(trail)]
+    write("/about/", page("/about/", ABOUT["title"], ABOUT["meta"], body, f"/img/{img[0]}.jpg", jsonld,
+                          images=[img[0]]))
+
+
+# ---------------------------------------------------------------- extras
+def build_extras():
+    logo = Image.open(SRC / "raw/shop-icon.jpg").convert("RGB")
+    for s, name in ((512, "img/logo-512.png"), (180, "apple-touch-icon.png"), (64, "favicon.png")):
+        logo.resize((s, s), Image.LANCZOS).save(OUT / name, optimize=True)
+    (OUT / "CNAME").write_text("mainstreetwonders.com\n")
+    (OUT / ".nojekyll").write_text("")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
+
+    body = f"""
+<section class="notfound wrap">
+  <h1>This path leads off the map</h1>
+  <p>The page you were looking for isn't here. Head back to Main Street:</p>
+  <div class="hero-ctas"><a class="btn btn-red" href="/">Back to the shop</a>
+  <a class="btn btn-outline" href="{ETSY_SHOP}" rel="noopener">Etsy shop ↗</a></div>
+</section>"""
+    (OUT / "404.html").write_text(page("/404.html", f"Page not found | {SITE}", "Page not found.", body,
+                                       "/img/logo-512.png", [], '<meta name="robots" content="noindex">\n'))
+    PAGES.pop()  # keep the 404 out of the sitemap
+
+
+def build_sitemap():
+    rows = []
+    for path, imgs in PAGES:
+        im = "".join(f"<image:image><image:loc>{DOMAIN}/img/{s}.jpg</image:loc></image:image>" for s in dict.fromkeys(imgs))
+        rows.append(f"<url><loc>{DOMAIN}{path}</loc><lastmod>{TODAY}</lastmod>{im}</url>")
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "\n".join(rows) + "\n</urlset>\n")
+
+    # llms.txt: a plain summary for AI search tools
+    lines = [f"# {SITE}", "", "> Disney park inspired lamps, coasters and 3D printed park maps, designed and handmade in "
+             "Lisbon, Portugal. Sold through Etsy; ships to EU countries. Unofficial fan-made designs.", "", "## Products", ""]
+    lines += [f"- [{p['name']}]({DOMAIN}/{p['slug']}/): {p['short']} {'from ' if p['price_note'] else ''}€{p['price']}"
+              for p in PRODUCTS]
+    lines += ["", "## Guides", ""] + [f"- [{g['h1']}]({DOMAIN}/{g['slug']}/): {g['meta']}" for g in GUIDES]
+    lines += ["", "## Shop", "", f"- Etsy: {ETSY_SHOP}", f"- Instagram: {INSTAGRAM}", f"- About: {DOMAIN}/about/", ""]
+    (OUT / "llms.txt").write_text("\n".join(lines))
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    for p in PRODUCTS:
+        p["_img"] = [(f'{p["slug"]}-{i}', alt, make_image(Path(src), f'{p["slug"]}-{i}'))
+                     for i, (src, alt, _render) in enumerate(p["images"], 1)]
+    shutil.copytree(SRC / "fonts", OUT / "fonts", dirs_exist_ok=True)
+    shutil.copy(SRC / "styles.css", OUT / "styles.css")
+    shutil.copy(SRC / "site.js", OUT / "site.js")
+    build_home()
+    for p in PRODUCTS:
+        build_product(p)
+    for c in CATEGORIES:
+        build_category(c)
+    for g in GUIDES:
+        build_guide(g)
+    build_about()
+    build_extras()
+    build_sitemap()
+    stale = OUT / "img/logo-96.png"
+    stale.unlink(missing_ok=True)
+    n = sum(1 for _ in OUT.rglob("*") if _.is_file())
+    size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
+    print(f"built {OUT} — {len(PAGES)} pages, {n} files, {size:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()
