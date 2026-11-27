@@ -152,6 +152,7 @@ ORG = {
     "founder": {"@type": "Person", "name": "Bernardo"},
     "areaServed": "European Union",
     "sameAs": [ETSY_SHOP, INSTAGRAM],
+    "parentOrganization": {"@type": "Organization", "name": "The Main Street News", "url": "https://themainstreetnews.com"},
 }
 
 
@@ -230,6 +231,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
   </div>
   <div class="wrap fine">
     <p>Unofficial fan-made products, not affiliated with, licensed or endorsed by The Walt Disney Company. Disney, Disneyland and the names of parks and attractions are trademarks of their owners and are used only to describe what each piece is inspired by.</p>
+    <p class="parent">Main Street Wonders is part of <a href="https://themainstreetnews.com" rel="noopener">The Main Street News</a>.</p>
     <p>© {date.today().year} Main Street Wonders · Lisbon, Portugal</p>
   </div>
 </footer>

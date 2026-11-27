@@ -250,3 +250,6 @@ p { margin: 0 0 1em; }
   .feature { grid-template-columns: 1fr; gap: 14px; }
   .guide-card-title { font-size: 24px; }
 }
+.fine .parent { color: #bdb5aa; font-size: 14px; }
+.fine .parent a { color: var(--gold); text-decoration: none; }
+.fine .parent a:hover { text-decoration: underline; }
