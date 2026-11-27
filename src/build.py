@@ -24,7 +24,7 @@ SRC = Path(__file__).parent
 OUT = Path(os.environ.get("MSW_OUT") or SRC.parent / "docs")
 DOMAIN = "https://mainstreetwonders.com"
 SITE = "Main Street Wonders"
-UMAMI_ID = ""   # Umami Cloud website ID (public, not a secret); empty = no analytics
+UMAMI_ID = "a35e0ee6-97aa-4584-928d-4e489158d6ab"   # Umami Cloud website ID (public, not a secret); empty = no analytics
 WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
