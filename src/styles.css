@@ -255,3 +255,11 @@ p { margin: 0 0 1em; }
 .fine .parent a:hover { text-decoration: underline; }
 .sold { font: 600 16px/1 var(--sans); color: var(--muted); text-transform: none; }
 .sold-tag { position: absolute; left: 12px; top: 12px; background: var(--ink); color: #fff; font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 3px; }
+
+/* sale */
+.sale-banner { display: block; background: var(--gold); color: var(--ink); text-align: center; font: 500 15px/1.3 var(--sans); padding: 9px 16px; text-decoration: none; }
+.sale-banner:hover { text-decoration: underline; }
+.price .was, .product-price .was { color: var(--muted); font-weight: 400; font-size: .8em; margin-right: .25em; }
+.price .now, .product-price .now { color: var(--red); }
+.sale-tag { position: absolute; right: 12px; top: 12px; background: var(--red); color: #fff; font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 3px; }
+.sale-note { color: var(--red); font-weight: 500; margin: -8px 0 18px; }

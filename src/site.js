@@ -11,3 +11,11 @@ document.querySelectorAll('.gallery').forEach(function (g) {
     });
   });
 });
+
+// Sale: when its end time passes, show regular prices without waiting for the next rebuild.
+(function () {
+  var ends = document.body.getAttribute('data-sale-ends');
+  if (!ends || Date.now() < Date.parse(ends)) return;
+  document.querySelectorAll('.sale-on').forEach(function (el) { el.hidden = true; el.style.display = 'none'; });
+  document.querySelectorAll('.sale-off').forEach(function (el) { el.hidden = false; });
+})();

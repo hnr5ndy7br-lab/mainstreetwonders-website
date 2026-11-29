@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 from content import ABOUT, CATEGORIES, EXTRA, GUIDES
 from etsy_sync import merge
-from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, SECTIONS
+from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, SALE, SECTIONS
 
 PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS, REVIEW_OVERRIDES)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
 
@@ -120,11 +120,35 @@ def crumbs_html(trail):
     return f'<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb">{sep.join(parts)}</nav></div>'
 
 
+SALE_ON = bool(SALE) and date.fromisoformat(SALE["ends"][:10]) >= date.today()
+
+
+def money(v):
+    return f"€{v:.2f}".replace(".00", "")
+
+
+def sale_price(p):
+    """The sale price as a string ("43.20"), or None when this product isn't in a running sale."""
+    if not SALE_ON or p.get("sold_out") or p["slug"] in SALE["exclude"]:
+        return None
+    return f'{float(p["price"]) * (100 - SALE["percent"]) / 100:.2f}'
+
+
 def price_html(p):
     if p.get("sold_out"):
         return '<span class="sold">Sold out</span>'
     pre = '<span class="from">from</span> ' if p["price_note"] == "from" else ""
-    return f'{pre}€{p["price"].removesuffix(".00")}'
+    full = f'{pre}€{p["price"].removesuffix(".00")}'
+    sp = sale_price(p)
+    if not sp:
+        return full
+    # sale-on / sale-off: site.js swaps them when the sale ends, before the next rebuild drops the sale
+    return (f'<span class="sale-on"><s class="was">€{p["price"].removesuffix(".00")}</s> '
+            f'<span class="now">{pre}{money(float(sp))}</span></span><span class="sale-off" hidden>{full}</span>')
+
+
+def sale_tag(p):
+    return f'<span class="sale-tag sale-on">{SALE["percent"]}% off</span>' if sale_price(p) else ""
 
 
 def card(p, heading="h3", sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 380px"):
@@ -132,7 +156,7 @@ def card(p, heading="h3", sizes="(max-width: 640px) 100vw, (max-width: 1100px) 5
     return f"""
 <article class="card">
   <a class="card-media" href="/{p["slug"]}/" tabindex="-1" aria-hidden="true">
-    {picture(stem, alt, size, sizes)}{'<span class="sold-tag">Sold out</span>' if p.get("sold_out") else ""}
+    {picture(stem, alt, size, sizes)}{'<span class="sold-tag">Sold out</span>' if p.get("sold_out") else ""}{sale_tag(p)}
   </a>
   <div class="card-body">
     <{heading} class="card-title"><a href="/{p["slug"]}/">{e(p["name"])}</a></{heading}>
@@ -219,8 +243,9 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 <link rel="stylesheet" href="/styles.css?v={ASSET_V}">
 {extra_head}{ld_script(jsonld)}
 </head>
-<body>
+<body{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}>
 <a class="skip" href="#main">Skip to content</a>
+{f'<a class="sale-banner sale-on" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Sale banner">{e(SALE["banner"])} <span aria-hidden="true">↗</span></a>' if SALE_ON else ""}
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="{SITE} home"><span>Main Street <em>Wonders</em></span></a>
@@ -437,6 +462,7 @@ def build_product(p):
     <h1>{e(p["name"])}</h1>
     {f'<p class="tagline">“{e(p["tagline"])}”</p>' if p.get("tagline") else ""}
     <p class="product-price">{price_html(p)}</p>
+    {f'<p class="sale-note sale-on">{e(SALE["name"])}: {SALE["percent"]}% off until {e(SALE["ends_label"])}, on Etsy.</p>' if sale_price(p) else ""}
     {buy_button(p, "btn-lg")}
     <p class="buy-note">{"Sold out for now. Follow us on Instagram to hear when it's back." if p.get("sold_out") else "Secure checkout on Etsy · Handmade in Lisbon · Ships across the EU with tracking"}</p>
     <div class="prose">{intro}</div>
@@ -473,13 +499,14 @@ def build_product(p):
             "@type": "Offer",
             "url": p["etsy"],
             "priceCurrency": "EUR",
-            "price": p["price"],
+            "price": sale_price(p) or p["price"],
+            **({"priceValidUntil": SALE["ends"][:10]} if sale_price(p) else {}),
             "availability": "https://schema.org/" + ("SoldOut" if p.get("sold_out") else "InStock"),
             "itemCondition": "https://schema.org/NewCondition",
             "seller": {"@id": DOMAIN + "/#org"},
         },
     }
-    og_extra = (f'<meta property="product:price:amount" content="{p["price"]}">\n'
+    og_extra = (f'<meta property="product:price:amount" content="{sale_price(p) or p["price"]}">\n'
                 f'<meta property="product:price:currency" content="EUR">\n'
                 f'<meta property="product:availability" content="{"out of stock" if p.get("sold_out") else "in stock"}">\n'
                 f'<meta property="product:brand" content="{SITE}">\n'

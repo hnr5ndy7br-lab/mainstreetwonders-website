@@ -263,6 +263,13 @@ REVIEWS = [
     ("Cathy", "Spaceship Earth Desk Lamp", "Items of great quality and friendly seller"),
 ]
 
+# The current Etsy sale (Etsy's API gives full prices only, so it's set here by hand). The site shows it until `ends`
+# (Lisbon time): the build leaves it out after that date, and a script on the page hides it the moment it ends.
+# None = no sale.
+SALE = dict(name="Black Friday sale", percent=10, ends="2026-11-30T23:59:59+00:00", ends_label="Sunday 30 November",
+            exclude=["park-atlas-walt-disney-world", "park-atlas-disneyland-paris"],
+            banner="Black Friday sale: 10% off lamps, coasters and the bookend until Sunday 30 November")
+
 # Reviews Etsy returns in another language: original text -> (buyer name, English text shown on the site)
 REVIEW_OVERRIDES = {
     "Velocissimo nella spedizione, lampada bellissima curata in tutti i dettagli!":
