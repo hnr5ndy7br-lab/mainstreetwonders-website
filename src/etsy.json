@@ -1,6 +1,6 @@
 {
  "shop_id": 66901017,
- "fetched": 1796057513,
+ "fetched": 1796168938,
  "listings": [
   {
    "listing_id": 4599361023,
@@ -11,7 +11,7 @@
    "price": 48.0,
    "currency": "EUR",
    "has_variations": false,
-   "quantity": 2,
+   "quantity": 3,
    "tags": [
     "White",
     "PLA",
@@ -376,6 +376,13 @@
   }
  ],
  "reviews": [
+  {
+   "listing_id": 4599361023,
+   "rating": 5,
+   "text": "Great seller to deal with!",
+   "language": "en",
+   "created": 1796070939
+  },
   {
    "listing_id": 4599361023,
    "rating": 5,
