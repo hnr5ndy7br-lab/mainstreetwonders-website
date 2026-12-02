@@ -419,6 +419,18 @@ def build_home():
 
 
 # ---------------------------------------------------------------- product pages
+def product_reviews(p):
+    """This product's Etsy reviews as plain text on its page. Deliberately NOT Review / AggregateRating markup:
+    Google's review-snippet rules forbid ratings taken from another site (Etsy), and breaking them can cost the
+    product's rich results."""
+    mine = [(who, text) for who, item, text in REVIEWS if item == p["name"]]
+    if not mine:
+        return ""
+    figs = "".join(f'''<figure class="review"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+<blockquote>“{e(text)}”</blockquote><figcaption>{e(who)}</figcaption></figure>''' for who, text in mine)
+    return f'<h2>Reviews</h2><div class="product-reviews">{figs}</div><p class="note-small">From our Etsy shop.</p>'
+
+
 def default_extra(p):
     """SEO copy for a product added automatically from Etsy (no hand-written entry in content.py)."""
     price = "" if p.get("sold_out") else f' {"From " if p["price_note"] else ""}€{p["price"].removesuffix(".00")}.'
@@ -471,6 +483,7 @@ def build_product(p):
     {f'<h2>A gift for</h2><p>{e(x["gift"])}</p>' if x.get("gift") else ""}
     <h2>Care</h2>
     <p>{e(p["care"])}</p>
+    {product_reviews(p)}
     {f'<h2>Questions</h2><div class="faq-inline">{faq_html(x["faq"])}</div>' if x.get("faq") else ""}
   </div>
 </article>

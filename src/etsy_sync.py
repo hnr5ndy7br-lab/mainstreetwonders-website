@@ -275,7 +275,7 @@ def merge(products, reviews_fallback, overrides=None):
     by_id = {listing_id_of(p): p["name"] for p in out}
     revs = []
     for r in sorted(data["reviews"], key=lambda r: r.get("created") or 0, reverse=True):
-        if (r.get("rating") or 0) < 4 or not r["text"]:
+        if (r.get("rating") or 0) < 5 or not r["text"]:   # shown with five stars, so only 5-star ones
             continue
         text = r["text"]
         if overrides and text in overrides:
