@@ -263,6 +263,24 @@ REVIEWS = [
     ("Cathy", "Spaceship Earth Desk Lamp", "Items of great quality and friendly seller"),
 ]
 
+# Etsy Share & Save links (Shop Manager > share button): Etsy refunds part of the fees on orders that come
+# through them, and only through them -- a plain etsy.com link earns nothing. Every "Buy on Etsy" / shop link on
+# the site uses these; the plain URLs stay in the structured data for Google. Keys: listing id (int), or "shop".
+# Copied from Etsy's own share dialogs (Shop Manager > Share & Save, and each listing's Manage > Share), 2026-12-06.
+SHARE_LINKS = {
+    "shop": "https://themainstreetwonders.etsy.com",
+    4599361023: "https://themainstreetwonders.etsy.com/listing/4599361023/space-mountain-desk-lamp-disney-parks",
+    4622518401: "https://themainstreetwonders.etsy.com/listing/4622518401/sleeping-beauty-castle-lamp-3d-printed",
+    4554463388: "https://themainstreetwonders.etsy.com/listing/4554463388/spaceship-earth-desk-lamp-epcot-inspired",
+    4555201910: "https://themainstreetwonders.etsy.com/listing/4555201910/spaceship-earth-book-holder-epcot",
+    4574988539: "https://themainstreetwonders.etsy.com/listing/4574988539/euro-disney-inspired-drink-coasters",
+    4590413367: "https://themainstreetwonders.etsy.com/listing/4590413367/from-the-earth-to-the-moon-coaster-set",
+    4625585573: "https://themainstreetwonders.etsy.com/listing/4625585573/walt-disney-world-parks-3d-printed",
+    4625611571: "https://themainstreetwonders.etsy.com/listing/4625611571/disneyland-paris-parks-3d-printed-raised",
+}
+# A listing Etsy's sync adds later gets the same form (all eight above follow it): the shop's own etsy.com subdomain.
+SHARE_HOST = "https://themainstreetwonders.etsy.com"
+
 # The current Etsy sale (Etsy's API gives full prices only, so it's set here by hand). The site shows it until `ends`
 # (Lisbon time): the build leaves it out after that date, and a script on the page hides it the moment it ends.
 # None = no sale.

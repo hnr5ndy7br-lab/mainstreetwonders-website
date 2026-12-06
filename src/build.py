@@ -16,9 +16,16 @@ from PIL import Image, ImageOps
 
 from content import ABOUT, CATEGORIES, EXTRA, GUIDES
 from etsy_sync import merge
-from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, SALE, SECTIONS
+from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, SALE, SECTIONS, SHARE_HOST, SHARE_LINKS
 
 PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS, REVIEW_OVERRIDES)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
+SHOP_URL = SHARE_LINKS.get("shop") or ETSY_SHOP          # what visitors click: the Share & Save link when there is one
+
+
+def buy_url(p):
+    """The product's Share & Save link if we have one (Etsy only credits orders through those), else the plain one."""
+    lid = int(p["etsy"].split("/listing/")[1].split("/")[0])
+    return SHARE_LINKS.get(lid) or p["etsy"].replace("https://www.etsy.com", SHARE_HOST)
 
 SRC = Path(__file__).parent
 OUT = Path(os.environ.get("MSW_OUT") or SRC.parent / "docs")
@@ -171,8 +178,8 @@ def card(p, heading="h3", sizes="(max-width: 640px) 100vw, (max-width: 1100px) 5
 
 def buy_button(p, size=""):
     if p.get("sold_out"):
-        return f'<a class="btn btn-outline {size}" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop" data-umami-event-from="{e(p["name"])} (sold out)">See the shop <span aria-hidden="true">↗</span></a>'
-    return f'<a class="btn btn-red {size}" href="{p["etsy"]}" rel="noopener" data-umami-event="Buy on Etsy" data-umami-event-product="{e(p["name"])}">Buy on Etsy <span aria-hidden="true">↗</span></a>'
+        return f'<a class="btn btn-outline {size}" href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop" data-umami-event-from="{e(p["name"])} (sold out)">See the shop <span aria-hidden="true">↗</span></a>'
+    return f'<a class="btn btn-red {size}" href="{buy_url(p)}" rel="noopener" data-umami-event="Buy on Etsy" data-umami-event-product="{e(p["name"])}">Buy on Etsy <span aria-hidden="true">↗</span></a>'
 
 
 def grid(items):
@@ -188,7 +195,7 @@ CTA = f"""
     <h2>Bring a wonder home</h2>
     <p>Every piece is sold through our Etsy shop, with secure checkout and tracked shipping across the EU.</p>
     <div class="hero-ctas">
-      <a class="btn btn-gold" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Shop on Etsy <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-gold" href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Shop on Etsy <span aria-hidden="true">↗</span></a>
       <a class="btn btn-ghost" href="{INSTAGRAM}" rel="noopener" data-umami-event="Instagram">Follow on Instagram</a>
     </div>
   </div>
@@ -245,7 +252,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 </head>
 <body{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}>
 <a class="skip" href="#main">Skip to content</a>
-{f'<a class="sale-banner sale-on" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Sale banner">{e(SALE["banner"])} <span aria-hidden="true">↗</span></a>' if SALE_ON else ""}
+{f'<a class="sale-banner sale-on" href="{SHOP_URL}" rel="noopener" data-umami-event="Sale banner">{e(SALE["banner"])} <span aria-hidden="true">↗</span></a>' if SALE_ON else ""}
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="{SITE} home"><span>Main Street <em>Wonders</em></span></a>
@@ -254,7 +261,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
       <a href="/{GUIDES[0]["slug"]}/">Gift ideas</a>
       <a href="/about/">About</a>
     </nav>
-    <a class="btn btn-red btn-sm" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Etsy shop</a>
+    <a class="btn btn-red btn-sm" href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Etsy shop</a>
   </div>
 </header>
 <main id="main">
@@ -279,7 +286,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
       </ul>
       <p class="footer-h footer-h2">Follow</p>
       <ul>
-        <li><a href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Etsy: TheMainStreetWonders</a></li>
+        <li><a href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Etsy: TheMainStreetWonders</a></li>
         <li><a href="{INSTAGRAM}" rel="noopener" data-umami-event="Instagram">Instagram: @mainstreetwonders</a></li>
       </ul>
     </div>
@@ -350,7 +357,7 @@ def build_home():
     <p class="lede">Disney park inspired lamps, coasters and 3D printed park maps from Disneyland Paris and Walt Disney World, made by hand in Lisbon and shipped across the EU.</p>
     <div class="hero-ctas">
       <a class="btn btn-gold" href="#lamps">See the collection</a>
-      <a class="btn btn-ghost" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Our Etsy shop <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Our Etsy shop <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
@@ -648,7 +655,7 @@ def build_about():
   {blocks_html(ABOUT["body"])}
   <h2>Find us</h2>
   <ul class="inline-links">
-    <li><a href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Our Etsy shop</a></li>
+    <li><a href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Our Etsy shop</a></li>
     <li><a href="{INSTAGRAM}" rel="noopener" data-umami-event="Instagram">@mainstreetwonders on Instagram</a></li>
     {"".join(f'<li><a href="/{c["slug"]}/">{e(c["h1"])}</a></li>' for c in CATEGORIES)}
   </ul>
@@ -674,7 +681,7 @@ def build_extras():
   <h1>This path leads off the map</h1>
   <p>The page you were looking for isn't here. Head back to Main Street:</p>
   <div class="hero-ctas"><a class="btn btn-red" href="/">Back to the shop</a>
-  <a class="btn btn-outline" href="{ETSY_SHOP}" rel="noopener" data-umami-event="Etsy shop">Etsy shop ↗</a></div>
+  <a class="btn btn-outline" href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Etsy shop ↗</a></div>
 </section>"""
     (OUT / "404.html").write_text(page("/404.html", f"Page not found | {SITE}", "Page not found.", body,
                                        "/img/logo-512.png", [], '<meta name="robots" content="noindex">\n'))
@@ -719,6 +726,9 @@ def main():
     build_about()
     build_extras()
     build_sitemap()
+    derived = [p["name"] for p in PRODUCTS if int(p["etsy"].split("/listing/")[1].split("/")[0]) not in SHARE_LINKS]
+    if derived:
+        print("Share & Save link built from the pattern (not copied from Etsy) for:", ", ".join(derived))
     # remove pages of products that have left Etsy
     live = {path.strip("/") for path, _ in PAGES}
     for d in OUT.iterdir():
