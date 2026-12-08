@@ -415,9 +415,9 @@ def build_home():
 </section>
 
 <p class="trust wrap">Rated 5.0 on Etsy · Handmade in Lisbon · Tracked shipping across the EU · Secure checkout through Etsy</p>
-{holiday_card}
 
 {"".join(sections)}
+{holiday_card}
 
 <section class="collection guides" aria-labelledby="h-guides">
   <div class="wrap">
