@@ -296,3 +296,18 @@ p { margin: 0 0 1em; }
 .holiday-card img { aspect-ratio: 21 / 9; opacity: .85; }
 .holiday-card:hover img { opacity: .7; }
 @media (max-width: 640px) { .holiday-card img { aspect-ratio: 16 / 10; } }
+
+/* Christmas, just slightly (body.xmas, 1 Dec - 6 Jan): faint snowflakes in the red bars, a string of warm lights under the header */
+.xmas .site-header, .xmas .cta-band {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cg stroke='%23fff' stroke-width='1.2' stroke-linecap='round' opacity='.11' fill='none'%3E%3Cg transform='translate(30 34)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(112 86) scale(.7)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(132 22) scale(.45)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(64 96) scale(.5)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.xmas .site-header::after, .xmas .site-header::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 8px; pointer-events: none;
+  background: radial-gradient(circle at 50% 3px, #fff3d1 0 1.6px, rgba(255, 196, 92, .55) 2.4px, transparent 4px) 0 0 / 34px 8px repeat-x;
+}
+.xmas .site-header::before {
+  background: radial-gradient(circle at 50% 3px, #ffe2a8 0 1.4px, rgba(255, 173, 1, .45) 2.2px, transparent 3.6px) 17px 0 / 34px 8px repeat-x;
+  animation: xmas-twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes xmas-twinkle { from { opacity: .25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .xmas .site-header::before { animation: none; opacity: .7; } }

@@ -42,6 +42,7 @@ SITE = "Main Street Wonders"
 UMAMI_ID = "a35e0ee6-97aa-4584-928d-4e489158d6ab"   # Umami Cloud website ID (public, not a secret); empty = no analytics
 WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
+XMAS = date(date.today().year, 12, 1) <= date.today() or date.today() <= date(date.today().year, 1, 6)   # 2026-12-08: "theme the website a bit for Christmas just so slightly" (1 Dec - 6 Jan)
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 SECTION_CAT = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
@@ -288,7 +289,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 <link rel="stylesheet" href="/styles.css?v={ASSET_V}">
 {extra_head}{ld_script(jsonld)}
 </head>
-<body{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}{f' data-promo-ends="{PROMO["ends"]}" data-promo-code="{PROMO["code"]}"' if PROMO_ON else ""}>
+<body{' class="xmas"' if XMAS else ""}{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}{f' data-promo-ends="{PROMO["ends"]}" data-promo-code="{PROMO["code"]}"' if PROMO_ON else ""}>
 <a class="skip" href="#main">Skip to content</a>
 {f'<a class="sale-banner sale-on" href="{SHOP_URL}" rel="noopener" data-umami-event="Sale banner">{e(SALE["banner"])} <span aria-hidden="true">↗</span></a>' if SALE_ON else ""}
 {promo_banner() if PROMO_ON and not SALE_ON else ""}
