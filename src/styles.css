@@ -311,3 +311,4 @@ p { margin: 0 0 1em; }
 }
 @keyframes xmas-twinkle { from { opacity: .25; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .xmas .site-header::before { animation: none; opacity: .7; } }
+.xmas-note { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--red); background: #fff; font-size: 15px; line-height: 1.45; color: var(--ink); }

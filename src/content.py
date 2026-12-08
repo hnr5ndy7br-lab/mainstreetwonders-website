@@ -241,7 +241,7 @@ GUIDES = [
             ("product", "park-atlas-disneyland-paris",
              "Both Paris parks as framed 3D printed relief maps: Parc Disneyland, with the castle, Big Thunder Mountain and Discoveryland, and Disney Adventure World. Buy the one they love most, or the pair."),
             ("h2", "Ordering"),
-            ("p", "Everything is sold through our Etsy shop and shipped from Lisbon to EU countries with tracking. Please allow a few business days for your order to be prepared and packed, and check each listing for the Christmas order-by date."),
+            ("p", "Everything is sold through our Etsy shop and shipped from Lisbon to EU countries with tracking. Please allow a few business days for your order to be prepared and packed. Ordering a Christmas present? We pack and ship as quickly as we can, but once a parcel is with the carrier we can't guarantee it will arrive before Christmas, so please order as early as you can."),
         ],
     ),
     dict(
@@ -263,7 +263,7 @@ GUIDES = [
             ("product", "park-atlas-walt-disney-world",
              "Magic Kingdom, EPCOT, Hollywood Studios and Animal Kingdom as framed 3D printed relief maps, every building raised and every lake cut through to blue. Pick their favourite park, or give them the Florida Four."),
             ("h2", "Ordering"),
-            ("p", "Everything is sold through our Etsy shop and shipped from Lisbon to EU countries with tracking. Please allow a few business days for your order to be prepared and packed."),
+            ("p", "Everything is sold through our Etsy shop and shipped from Lisbon to EU countries with tracking. Please allow a few business days for your order to be prepared and packed. Ordering a Christmas present? We pack and ship as quickly as we can, but once a parcel is with the carrier we can't guarantee it will arrive before Christmas, so please order as early as you can."),
         ],
     ),
 ]
@@ -299,7 +299,6 @@ HOLIDAY = dict(
     video="raw/video/christmas-2026.mp4",
     poster="raw/holiday-2026-poster.jpg",
     video_alt="Christmas film: a living room with a tree, four gifts opening into glowing park lamps and a Park Atlas map",
-    credit="Music: Jingle Bells (public domain), our own arrangement.",
     body=[
         ("p", "This year we made a little Christmas film. Four gifts under the tree, each one a small piece of the parks: the castle, Space Mountain and Spaceship Earth lamps glowing warm from inside, and a Park Atlas map with every building raised in relief."),
         ("p", "Thank you to everyone who ordered from us, left a review or shared a photo of their piece at home this year. Everything leaves our workshop in Lisbon by hand, and seeing it on your shelves and walls is the best part of the job."),
@@ -309,7 +308,7 @@ HOLIDAY = dict(
         ("product", "spaceship-earth-desk-lamp", "EPCOT's geodesic sphere as a desk lamp, every triangle lit from within."),
         ("product", "park-atlas-walt-disney-world", "A park as a framed 3D printed relief map, the lakes cut through to the blue."),
         ("h2", "Ordering for Christmas"),
-        ("p", "Everything is sold through our Etsy shop and shipped from Lisbon across the EU with tracking. If it's a present, check each listing for the Christmas order-by date."),
+        ("p", "Everything is sold through our Etsy shop and shipped from Lisbon across the EU with tracking. We pack and ship as quickly as we can, but once a parcel is with the carrier we can't guarantee it will arrive before Christmas, so please order as early as you can."),
         ("p", "From our workshop to your home: happy holidays, and see you in 2027."),
     ],
 )

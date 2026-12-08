@@ -42,6 +42,9 @@ SITE = "Main Street Wonders"
 UMAMI_ID = "a35e0ee6-97aa-4584-928d-4e489158d6ab"   # Umami Cloud website ID (public, not a secret); empty = no analytics
 WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
+XMAS_POST = date(date.today().year, 12, 1) <= date.today() <= date(date.today().year, 12, 24)   # 2026-12-08: delivery by Christmas can't be promised
+XMAS_NOTE = ('<p class="xmas-note">Ordering a Christmas present? We ship as quickly as we can, but we can\'t guarantee '
+             'it will arrive before Christmas, so please order early.</p>')
 XMAS = date(date.today().year, 12, 1) <= date.today() or date.today() <= date(date.today().year, 1, 6)   # 2026-12-08: "theme the website a bit for Christmas just so slightly" (1 Dec - 6 Jan)
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
@@ -537,6 +540,7 @@ def build_product(p):
     {f'<p class="sale-note sale-on">{e(SALE["name"])}: {SALE["percent"]}% off until {e(SALE["ends_label"])}, on Etsy.</p>' if sale_price(p) else ""}
     {promo_note(p)}
     {buy_button(p, "btn-lg")}
+    {XMAS_NOTE if XMAS_POST and not p.get("sold_out") else ""}
     <p class="buy-note">{"Sold out for now. Follow us on Instagram to hear when it's back." if p.get("sold_out") else "Secure checkout on Etsy · Handmade in Lisbon · Ships across the EU with tracking"}</p>
     <div class="prose">{intro}</div>
     {f'<h2>Specifications</h2><table class="specs"><tbody>{specs}</tbody></table>' if specs else ""}
@@ -717,7 +721,6 @@ def build_holiday():
     <video controls playsinline preload="metadata" poster="/img/holiday-2026-1200.webp" aria-label="{e(h["video_alt"])}" data-umami-event="Holiday film play">
       <source src="/video/{vid.name}" type="video/mp4">
     </video>
-    <figcaption>{e(h["credit"])}</figcaption>
   </figure>
   {blocks_html(h["body"])}
 </article>

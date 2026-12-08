@@ -306,7 +306,7 @@ FAQ = [
     ("Do you ship outside the EU?",
      "Not at the moment. We ship to countries in the European Union from Lisbon, Portugal. Follow @mainstreetwonders on Instagram, as that might change."),
     ("How long does an order take?",
-     "Please allow a few business days for your order to be prepared and packed before it ships. You get a tracking number as soon as it's on its way. For Christmas, check the order-by date on each Etsy listing."),
+     "Please allow a few business days for your order to be prepared and packed before it ships. You get a tracking number as soon as it's on its way. We ship as quickly as we can, but once a parcel is with the carrier we can't guarantee it will arrive before Christmas, so if it's a present, please order as early as you can."),
     ("How are the lamps powered?",
      "By USB. Each lamp comes with a warm white LED module and a USB-A cable. Plug it into a laptop, a wall adapter or a power bank; the wall adapter isn't included."),
     ("How big is a Park Atlas map?",
