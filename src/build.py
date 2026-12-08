@@ -46,9 +46,9 @@ XMAS_POST = date(date.today().year, 12, 1) <= date.today() <= date(date.today().
 XMAS_NOTE = ('<p class="xmas-note">Ordering a Christmas present? We ship as quickly as we can, but we can\'t guarantee '
              'it will arrive before Christmas, so please order early.</p>')
 _T = date.today()
-SEASON = ("xmas" if (_T.month == 12 and _T.day <= 25) else
+SEASON = ("xmas" if (_T.month == 12 and _T.day <= 27) else
           "newyear" if (_T.month == 12 and _T.day >= 28) or (_T.month == 1 and _T.day <= 10) else "")
-# 2026-12-08: Christmas decor 1-25 Dec, off on the 26th, New Year decor 28 Dec - 10 Jan (site.js applies the same rule
+# 2026-12-08: Christmas decor 1-27 Dec, New Year decor 28 Dec - 10 Jan (site.js applies the same rule
 # on the visitor's own date, so the switch doesn't wait for the daily rebuild)
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}

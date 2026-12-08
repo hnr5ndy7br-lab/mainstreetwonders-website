@@ -58,10 +58,10 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   setTimeout(show, 6000);
 })();
 
-// Seasonal decor on the visitor's own date (same rule as build.py): Christmas 1-25 Dec, New Year 28 Dec - 10 Jan.
+// Seasonal decor on the visitor's own date (same rule as build.py): Christmas 1-27 Dec, New Year 28 Dec - 10 Jan.
 (function () {
   var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
-  var s = (m === 12 && day <= 25) ? 'xmas' : ((m === 12 && day >= 28) || (m === 1 && day <= 10)) ? 'newyear' : '';
+  var s = (m === 12 && day <= 27) ? 'xmas' : ((m === 12 && day >= 28) || (m === 1 && day <= 10)) ? 'newyear' : '';
   document.body.classList.remove('xmas', 'newyear');
   if (s) document.body.classList.add(s);
 })();
