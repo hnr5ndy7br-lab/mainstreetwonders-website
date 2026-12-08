@@ -288,3 +288,11 @@ p { margin: 0 0 1em; }
 .promo-note { margin: -6px 0 20px; padding: 12px 16px; background: #fff; border: 2px dashed var(--red); color: var(--ink); line-height: 1.45; }
 .promo-note .promo-price { font: 600 22px/1 var(--sans); color: var(--red); margin-right: .2em; }
 .promo-note strong { letter-spacing: .06em; }
+
+/* holiday post: the film on its page, a wide card on the home page */
+.article-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; background: #000; }
+.article-video figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.holiday { margin-top: 8px; margin-bottom: 8px; }
+.holiday-card img { aspect-ratio: 21 / 9; opacity: .85; }
+.holiday-card:hover img { opacity: .7; }
+@media (max-width: 640px) { .holiday-card img { aspect-ratio: 16 / 10; } }

@@ -285,3 +285,31 @@ ABOUT = dict(
         ("p", "Main Street Wonders is not affiliated with, licensed or endorsed by The Walt Disney Company. Our pieces are unofficial, fan-made designs inspired by places we love."),
     ],
 )
+
+
+# 2026-12-08: "Make a post on the website with the video wishing happy holidays". The page stays up; the home-page card
+# shows until home_until.
+HOLIDAY = dict(
+    slug="happy-holidays",
+    title="Happy Holidays from Main Street Wonders: Our Christmas Film",
+    h1="Happy holidays from Main Street Wonders",
+    meta="Happy holidays from our workshop in Lisbon: a short Christmas film with the castle, Space Mountain and Spaceship Earth lamps and a Park Atlas map.",
+    date="2026-12-08",
+    home_until="2027-01-06",
+    video="raw/video/christmas-2026.mp4",
+    poster="raw/holiday-2026-poster.jpg",
+    video_alt="Christmas film: a living room with a tree, four gifts opening into glowing park lamps and a Park Atlas map",
+    credit="Music: Jingle Bells (public domain), our own arrangement.",
+    body=[
+        ("p", "This year we made a little Christmas film. Four gifts under the tree, each one a small piece of the parks: the castle, Space Mountain and Spaceship Earth lamps glowing warm from inside, and a Park Atlas map with every building raised in relief."),
+        ("p", "Thank you to everyone who ordered from us, left a review or shared a photo of their piece at home this year. Everything leaves our workshop in Lisbon by hand, and seeing it on your shelves and walls is the best part of the job."),
+        ("h2", "In the film"),
+        ("product", "sleeping-beauty-castle-lamp", "The Paris castle, 20 cm tall, glowing from inside: a night light that's still a castle on the shelf when it's switched off."),
+        ("product", "space-mountain-desk-lamp", "Space Mountain as it opened in Paris in 1995, with the dome, the rings and the Columbiad cannon."),
+        ("product", "spaceship-earth-desk-lamp", "EPCOT's geodesic sphere as a desk lamp, every triangle lit from within."),
+        ("product", "park-atlas-walt-disney-world", "A park as a framed 3D printed relief map, the lakes cut through to the blue."),
+        ("h2", "Ordering for Christmas"),
+        ("p", "Everything is sold through our Etsy shop and shipped from Lisbon across the EU with tracking. If it's a present, check each listing for the Christmas order-by date."),
+        ("p", "From our workshop to your home: happy holidays, and see you in 2027."),
+    ],
+)

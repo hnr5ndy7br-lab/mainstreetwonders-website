@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from content import ABOUT, CATEGORIES, EXTRA, GUIDES
+from content import ABOUT, CATEGORIES, EXTRA, GUIDES, HOLIDAY
 from etsy_sync import merge
 from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, PROMO, SALE, SECTIONS, SHARE_HOST, SHARE_LINKS
 
@@ -373,6 +373,17 @@ def build_home():
   </div>
 </section>""")
 
+    holiday_card = ""
+    if date.fromisoformat(HOLIDAY["home_until"]) >= date.today():
+        hp = make_image(SRC / HOLIDAY["poster"], "holiday-2026")
+        holiday_card = f"""
+<section class="wrap holiday" aria-label="Happy holidays">
+  <a class="guide-card holiday-card" href="/{HOLIDAY["slug"]}/" data-umami-event="Holiday card">
+    {picture("holiday-2026", "", hp, "(max-width: 1100px) 100vw, 1100px")}
+    <span class="guide-card-text"><span class="guide-card-title">{e(HOLIDAY["h1"])}</span>
+    <span>Watch our Christmas film ▶</span></span>
+  </a>
+</section>"""
     guide_cards = "".join(f"""
 <a class="guide-card" href="/{g["slug"]}/">
   {picture(lead_img(g["image"])[0], "", lead_img(g["image"])[2], "(max-width: 640px) 100vw, 560px")}
@@ -403,6 +414,7 @@ def build_home():
 </section>
 
 <p class="trust wrap">Rated 5.0 on Etsy · Handmade in Lisbon · Tracked shipping across the EU · Secure checkout through Etsy</p>
+{holiday_card}
 
 {"".join(sections)}
 
@@ -687,6 +699,41 @@ def build_guide(g):
                      images=[lead[0]] + [BY_SLUG[s]["_img"][0][0] for s in slugs]))
 
 
+def build_holiday():
+    h = HOLIDAY
+    poster = make_image(SRC / h["poster"], "holiday-2026")
+    vid = OUT / "video" / Path(h["video"]).name
+    vid.parent.mkdir(exist_ok=True)
+    if not vid.exists() or vid.stat().st_size != (SRC / h["video"]).stat().st_size:
+        shutil.copy(SRC / h["video"], vid)
+    trail = [("Home", "/"), (h["h1"], f"/{h['slug']}/")]
+    body = f"""
+{crumbs_html(trail)}
+<article class="wrap article">
+  <h1>{e(h["h1"])}</h1>
+  <p class="byline">By Main Street Wonders · <time datetime="{h["date"]}">{date.fromisoformat(h["date"]).strftime("%-d %B %Y")}</time></p>
+  <figure class="article-lead article-video">
+    <video controls playsinline preload="metadata" poster="/img/holiday-2026-1200.webp" aria-label="{e(h["video_alt"])}" data-umami-event="Holiday film play">
+      <source src="/video/{vid.name}" type="video/mp4">
+    </video>
+    <figcaption>{e(h["credit"])}</figcaption>
+  </figure>
+  {blocks_html(h["body"])}
+</article>
+{CTA}"""
+    slugs = [b[1] for b in h["body"] if b[0] == "product" and b[1] in BY_SLUG]
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "VideoObject", "name": h["title"], "description": h["meta"],
+         "thumbnailUrl": [f"{DOMAIN}/img/holiday-2026.jpg"], "uploadDate": h["date"], "duration": "PT32S",
+         "contentUrl": f"{DOMAIN}/video/{vid.name}", "embedUrl": f"{DOMAIN}/{h['slug']}/",
+         "publisher": {"@id": DOMAIN + "/#org", "@type": "Organization", "name": SITE}},
+        crumbs_ld(trail),
+    ]
+    path = f"/{h['slug']}/"
+    write(path, page(path, f'{h["title"]} | {SITE}', h["meta"], body, "/img/holiday-2026.jpg", jsonld, og_type="article",
+                     images=["holiday-2026"] + [BY_SLUG[s]["_img"][0][0] for s in slugs]))
+
+
 def build_about():
     trail = [("Home", "/"), ("About", "/about/")]
     body = f"""
@@ -764,6 +811,7 @@ def main():
         build_category(c)
     for g in GUIDES:
         build_guide(g)
+    build_holiday()
     build_about()
     build_extras()
     build_sitemap()
