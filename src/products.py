@@ -102,7 +102,7 @@ PRODUCTS = [
         ],
         care="Wipe gently with a dry or slightly damp cloth. Keep away from direct heat and long spells of direct sunlight.",
         images=[
-            (RAW / "se-lamp-1.jpg", "Spaceship Earth desk lamp glowing on a desk next to a green vase", False),
+            (RAW / "se-lamp-1.jpg", "Spaceship Earth desk lamp glowing on a wooden table", False),
             (RAW / "se-lamp-3.jpg", "The Spaceship Earth lamp lit on its three-legged stand", False),
             (RAW / "se-lamp-2.jpg", "The Spaceship Earth lamp switched off, showing its faceted sphere", False),
             (RAW / "se-lamp-4.jpg", "Spaceship Earth lamp as a night light in a dark room", False),
