@@ -16,16 +16,24 @@ from PIL import Image, ImageOps
 
 from content import ABOUT, CATEGORIES, EXTRA, GUIDES
 from etsy_sync import merge
-from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, SALE, SECTIONS, SHARE_HOST, SHARE_LINKS
+from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, PROMO, SALE, SECTIONS, SHARE_HOST, SHARE_LINKS
 
 PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS, REVIEW_OVERRIDES)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
-SHOP_URL = SHARE_LINKS.get("shop") or ETSY_SHOP          # what visitors click: the Share & Save link when there is one
+PROMO_ON = bool(PROMO) and date.fromisoformat(PROMO["ends"][:10]) >= date.today()
+
+
+def with_coupon(url):
+    """Add the running promo code to an Etsy link; Etsy keeps it through the Share & Save redirect."""
+    return f'{url}{"&" if "?" in url else "?"}coupon={PROMO["code"]}' if PROMO_ON else url
+
+
+SHOP_URL = with_coupon(SHARE_LINKS.get("shop") or ETSY_SHOP)   # what visitors click: the Share & Save link when there is one
 
 
 def buy_url(p):
     """The product's Share & Save link if we have one (Etsy only credits orders through those), else the plain one."""
     lid = int(p["etsy"].split("/listing/")[1].split("/")[0])
-    return SHARE_LINKS.get(lid) or p["etsy"].replace("https://www.etsy.com", SHARE_HOST)
+    return with_coupon(SHARE_LINKS.get(lid) or p["etsy"].replace("https://www.etsy.com", SHARE_HOST))
 
 SRC = Path(__file__).parent
 OUT = Path(os.environ.get("MSW_OUT") or SRC.parent / "docs")
@@ -154,6 +162,18 @@ def price_html(p):
             f'<span class="now">{pre}{money(float(sp))}</span></span><span class="sale-off" hidden>{full}</span>')
 
 
+def promo_note(p):
+    """Product page: the price with the website promo code (none while a sale runs or when sold out)."""
+    if not PROMO_ON or SALE_ON or p.get("sold_out"):
+        return ""
+    pc = PROMO
+    pre = "from " if p["price_note"] == "from" else ""
+    now = money(float(p["price"]) * (100 - pc["percent"]) / 100)
+    return (f'<p class="promo-note promo-on"><span class="promo-price">{pre}{now}</span> with code '
+            f'<strong>{pc["code"]}</strong><br>{pc["percent"]}% off the whole shop until {e(pc["ends_label"])}, '
+            f'just enter it at checkout on Etsy.</p>')
+
+
 def sale_tag(p):
     return f'<span class="sale-tag sale-on">{SALE["percent"]}% off</span>' if sale_price(p) else ""
 
@@ -218,6 +238,26 @@ ORG = {
 
 
 # ---------------------------------------------------------------- page shell
+def promo_banner():
+    pc = PROMO
+    return (f'<a class="sale-banner promo-banner promo-on" href="{SHOP_URL}" rel="noopener" data-umami-event="Promo banner">'
+            f'Website exclusive: {pc["percent"]}% off the whole Etsy shop with code <strong>{pc["code"]}</strong>, until {e(pc["ends_label"])} '
+            f'<span aria-hidden="true">↗</span></a>')
+
+
+def promo_popup():
+    pc = PROMO
+    return f"""<dialog class="promo-pop" id="promo-pop" aria-labelledby="promo-h">
+  <button class="promo-x" type="button" data-promo-close aria-label="Close">×</button>
+  <p class="promo-big">{pc["percent"]}% off</p>
+  <h2 id="promo-h">everything in our Etsy shop</h2>
+  <p>Our end-of-year thank you, valid until {e(pc["ends_label"])}. The button below takes you to the shop with the code already applied.</p>
+  <div class="promo-code"><span>{pc["code"]}</span><button type="button" class="promo-copy" data-umami-event="Promo copy code">Copy</button></div>
+  <a class="btn btn-red promo-go" href="{SHOP_URL}" rel="noopener" data-umami-event="Promo popup shop">Shop on Etsy with {pc["percent"]}% off <span aria-hidden="true">↗</span></a>
+  <button class="promo-later" type="button" data-promo-close>Maybe later</button>
+</dialog>"""
+
+
 def page(path, title, description, body, og_image, jsonld, extra_head="", og_type="website", images=()):
     PAGES.append((path, list(images)))
     url = DOMAIN + path
@@ -250,9 +290,10 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 <link rel="stylesheet" href="/styles.css?v={ASSET_V}">
 {extra_head}{ld_script(jsonld)}
 </head>
-<body{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}>
+<body{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}{f' data-promo-ends="{PROMO["ends"]}" data-promo-code="{PROMO["code"]}"' if PROMO_ON else ""}>
 <a class="skip" href="#main">Skip to content</a>
 {f'<a class="sale-banner sale-on" href="{SHOP_URL}" rel="noopener" data-umami-event="Sale banner">{e(SALE["banner"])} <span aria-hidden="true">↗</span></a>' if SALE_ON else ""}
+{promo_banner() if PROMO_ON and not SALE_ON else ""}
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="{SITE} home"><span>Main Street <em>Wonders</em></span></a>
@@ -297,6 +338,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
     <p>© {date.today().year} Main Street Wonders · Lisbon, Portugal</p>
   </div>
 </footer>
+{promo_popup() if PROMO_ON else ""}
 <script src="/site.js?v={ASSET_V}" defer></script>
 {f'<script defer src="https://cloud.umami.is/script.js" data-website-id="{UMAMI_ID}" data-domains="mainstreetwonders.com,www.mainstreetwonders.com"></script>' if UMAMI_ID else ""}
 </body>
@@ -482,6 +524,7 @@ def build_product(p):
     {f'<p class="tagline">“{e(p["tagline"])}”</p>' if p.get("tagline") else ""}
     <p class="product-price">{price_html(p)}</p>
     {f'<p class="sale-note sale-on">{e(SALE["name"])}: {SALE["percent"]}% off until {e(SALE["ends_label"])}, on Etsy.</p>' if sale_price(p) else ""}
+    {promo_note(p)}
     {buy_button(p, "btn-lg")}
     <p class="buy-note">{"Sold out for now. Follow us on Instagram to hear when it's back." if p.get("sold_out") else "Secure checkout on Etsy · Handmade in Lisbon · Ships across the EU with tracking"}</p>
     <div class="prose">{intro}</div>

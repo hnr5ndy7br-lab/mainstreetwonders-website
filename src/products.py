@@ -288,6 +288,10 @@ SALE = dict(name="Black Friday sale", percent=10, ends="2026-11-29T23:59:59+00:0
             exclude=["park-atlas-walt-disney-world", "park-atlas-disneyland-paris"],
             banner="Black Friday sale ends tonight: 10% off lamps, coasters and the bookend")
 
+# Website-exclusive promo code (Etsy: Shop Manager > Sales and discounts). While it runs, every Etsy link on the
+# site carries ?coupon=CODE, which Etsy keeps through the Share & Save redirect and applies at checkout.
+PROMO = dict(code="ENDOFYEAR", percent=5, ends="2026-12-31T23:59:59+00:00", ends_label="31 December")
+
 # Reviews Etsy returns in another language: original text -> (buyer name, English text shown on the site)
 REVIEW_OVERRIDES = {
     "Velocissimo nella spedizione, lampada bellissima curata in tutti i dettagli!":
