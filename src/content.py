@@ -45,7 +45,7 @@ EXTRA = {
     ),
     "spaceship-earth-desk-lamp": dict(
         seo_title="Spaceship Earth Lamp, EPCOT Inspired 3D Printed Night Light",
-        meta="An EPCOT Spaceship Earth lamp: a 3D printed geosphere that glows warm through every facet. Grey or white, 14 cm, USB powered. Handmade in Lisbon. €48.",
+        meta="An EPCOT Spaceship Earth lamp: a 3D printed geosphere that glows warm through every facet. Grey or white, 14 cm, USB powered. Handmade in Lisbon. €46.",
         specs=[("Size", "14 cm wide × 14 cm tall"), ("Colours", "Grey or white"),
                ("Light", "Warm white LED module, included"), ("Power", "USB, with a USB-A cable (no wall adapter)"),
                ("Material", "PLA, 3D printed"), ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
