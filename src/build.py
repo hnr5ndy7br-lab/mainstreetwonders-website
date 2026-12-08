@@ -163,14 +163,12 @@ def price_html(p):
 
 
 def promo_note(p):
-    """Product page: the price with the website promo code (none while a sale runs or when sold out)."""
+    """Product page: a note about the website promo code (none while a sale runs or when sold out)."""
     if not PROMO_ON or SALE_ON or p.get("sold_out"):
         return ""
     pc = PROMO
-    pre = "from " if p["price_note"] == "from" else ""
-    now = money(float(p["price"]) * (100 - pc["percent"]) / 100)
-    return (f'<p class="promo-note promo-on"><span class="promo-price">{pre}{now}</span> with code '
-            f'<strong>{pc["code"]}</strong><br>{pc["percent"]}% off the whole shop until {e(pc["ends_label"])}, '
+    return (f'<p class="promo-note promo-on"><span class="promo-price">{pc["percent"]}% discount</span> with code '
+            f'<strong>{pc["code"]}</strong><br>On the whole shop until {e(pc["ends_label"])}, '
             f'just enter it at checkout on Etsy.</p>')
 
 
