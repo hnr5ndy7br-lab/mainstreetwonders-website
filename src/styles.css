@@ -297,18 +297,34 @@ p { margin: 0 0 1em; }
 .holiday-card:hover img { opacity: .7; }
 @media (max-width: 640px) { .holiday-card img { aspect-ratio: 16 / 10; } }
 
-/* Christmas, just slightly (body.xmas, 1 Dec - 6 Jan): faint snowflakes in the red bars, a string of warm lights under the header */
-.xmas .site-header, .xmas .cta-band {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cg stroke='%23fff' stroke-width='1.2' stroke-linecap='round' opacity='.11' fill='none'%3E%3Cg transform='translate(30 34)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(112 86) scale(.7)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(132 22) scale(.45)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(64 96) scale(.5)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.xmas .site-header::after, .xmas .site-header::before {
+/* Seasons (body class set by build.py and corrected by site.js on the visitor's date):
+   .xmas 1-25 Dec: faint snowflakes in the red bars, warm lights along the header, a holly sprig by the name, light snow in the hero
+   .newyear 28 Dec - 10 Jan: faint gold stars, gold twinkles along the header, a gold sparkle by the name, sparkles in the hero */
+.xmas .site-header, .xmas .cta-band { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cg stroke='%23fff' stroke-width='1.2' stroke-linecap='round' fill='none' opacity='.12'%3E%3Cg transform='translate(30 34) scale(1)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(112 86) scale(0.7)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(132 22) scale(0.45)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(64 96) scale(0.5)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.newyear .site-header, .newyear .cta-band { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cg stroke='none' stroke-width='1.2' stroke-linecap='round' fill='%23FFC94D' opacity='.12'%3E%3Cg transform='translate(30 34) scale(1)'%3E%3Cpath d='M0-8 1.6-1.6 8 0 1.6 1.6 0 8-1.6 1.6-8 0-1.6-1.6Z'/%3E%3C/g%3E%3Cg transform='translate(112 86) scale(0.7)'%3E%3Cpath d='M0-8 1.6-1.6 8 0 1.6 1.6 0 8-1.6 1.6-8 0-1.6-1.6Z'/%3E%3C/g%3E%3Cg transform='translate(132 22) scale(0.45)'%3E%3Cpath d='M0-8 1.6-1.6 8 0 1.6 1.6 0 8-1.6 1.6-8 0-1.6-1.6Z'/%3E%3C/g%3E%3Cg transform='translate(64 96) scale(0.5)'%3E%3Cpath d='M0-8 1.6-1.6 8 0 1.6 1.6 0 8-1.6 1.6-8 0-1.6-1.6Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.xmas .site-header::after, .xmas .site-header::before, .newyear .site-header::after, .newyear .site-header::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 8px; pointer-events: none;
   background: radial-gradient(circle at 50% 3px, #fff3d1 0 1.6px, rgba(255, 196, 92, .55) 2.4px, transparent 4px) 0 0 / 34px 8px repeat-x;
 }
-.xmas .site-header::before {
+.xmas .site-header::before, .newyear .site-header::before {
   background: radial-gradient(circle at 50% 3px, #ffe2a8 0 1.4px, rgba(255, 173, 1, .45) 2.2px, transparent 3.6px) 17px 0 / 34px 8px repeat-x;
-  animation: xmas-twinkle 3.2s ease-in-out infinite alternate;
+  animation: season-twinkle 3.2s ease-in-out infinite alternate;
 }
-@keyframes xmas-twinkle { from { opacity: .25; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .xmas .site-header::before { animation: none; opacity: .7; } }
+.newyear .site-header::after { background: radial-gradient(circle at 50% 3px, #fff 0 1.2px, rgba(255, 255, 255, .4) 2px, transparent 3.4px) 0 0 / 22px 8px repeat-x; }
+.newyear .site-header::before { background: radial-gradient(circle at 50% 3px, #ffc94d 0 1.6px, rgba(255, 173, 1, .5) 2.4px, transparent 4px) 11px 0 / 22px 8px repeat-x; animation-duration: 1.8s; }
+.xmas .brand span::after, .newyear .brand span::after { content: ""; display: inline-block; width: 30px; height: 21px; margin-left: 5px; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 22'%3E%3Cg fill='%23F4E7C8'%3E%3Cpath transform='translate(15 13.5) rotate(212)' d='M0 0 Q1.2 -1.9 2.9 -4.2 Q4.8 -1.9 6.5 -4.2 Q8.5 -1.9 10.1 -4.2 Q12.0 -1.7 13 0 Q12.0 1.7 10.1 4.2 Q8.5 1.9 6.5 4.2 Q4.8 1.9 2.9 4.2 Q1.2 1.9 0 0Z'/%3E%3Cpath transform='translate(17 13.5) rotate(-32)' d='M0 0 Q1.2 -1.9 2.9 -4.2 Q4.8 -1.9 6.5 -4.2 Q8.5 -1.9 10.1 -4.2 Q12.0 -1.7 13 0 Q12.0 1.7 10.1 4.2 Q8.5 1.9 6.5 4.2 Q4.8 1.9 2.9 4.2 Q1.2 1.9 0 0Z' fill='%23E9D9B2'/%3E%3C/g%3E%3Ccircle cx='14.2' cy='14.2' r='2.3' fill='%23FFAD01'/%3E%3Ccircle cx='18.2' cy='14.6' r='2.3' fill='%23FFC94D'/%3E%3Ccircle cx='16.3' cy='11' r='2.2' fill='%23FFAD01'/%3E%3C/svg%3E") center / contain no-repeat; }
+.newyear .brand span::after { width: 15px; height: 15px; vertical-align: 6px; margin-left: 4px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath fill='%23FFAD01' d='M0-9 1.8-1.8 9 0 1.8 1.8 0 9-1.8 1.8-9 0-1.8-1.8Z'/%3E%3C/svg%3E"); animation: season-twinkle 2.4s ease-in-out infinite alternate; }
+.xmas .hero-copy, .newyear .hero-copy { z-index: 1; }
+.xmas .hero::before, .xmas .hero::after, .newyear .hero::before, .newyear .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.xmas .hero::before { background-image: radial-gradient(circle at 20px 30px, rgba(255,255,255,.55) 0 1.4px, transparent 2.2px), radial-gradient(circle at 110px 90px, rgba(255,255,255,.4) 0 1.1px, transparent 1.9000000000000001px), radial-gradient(circle at 160px 20px, rgba(255,255,255,.35) 0 1.6px, transparent 2.4000000000000004px), radial-gradient(circle at 70px 150px, rgba(255,255,255,.45) 0 1.2px, transparent 2.0px); background-size: 200px 200px; animation: season-fall 18s linear infinite; }
+.xmas .hero::after { background-image: radial-gradient(circle at 40px 60px, rgba(255,255,255,.28) 0 2px, transparent 2.8px), radial-gradient(circle at 190px 140px, rgba(255,255,255,.3) 0 1.6px, transparent 2.4000000000000004px), radial-gradient(circle at 130px 230px, rgba(255,255,255,.22) 0 2.2px, transparent 3.0px); background-size: 280px 280px; animation: season-fall-slow 30s linear infinite; }
+.newyear .hero::before { background-image: radial-gradient(circle at 30px 40px, rgba(255,201,77,.7) 0 1.3px, transparent 2.1px), radial-gradient(circle at 150px 110px, rgba(255,255,255,.55) 0 1px, transparent 1.8px), radial-gradient(circle at 90px 170px, rgba(255,173,1,.55) 0 1.5px, transparent 2.3px); background-size: 220px 220px; animation: season-twinkle 2.6s ease-in-out infinite alternate; }
+.newyear .hero::after { background-image: radial-gradient(circle at 60px 80px, rgba(255,255,255,.5) 0 1.1px, transparent 1.9000000000000001px), radial-gradient(circle at 200px 30px, rgba(255,201,77,.6) 0 1.4px, transparent 2.2px), radial-gradient(circle at 170px 220px, rgba(255,173,1,.6) 0 1px, transparent 1.8px); background-size: 260px 260px; animation: season-twinkle 3.4s ease-in-out .8s infinite alternate-reverse; }
+@keyframes season-twinkle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes season-fall { from { background-position: 0 0; } to { background-position: 40px 200px; } }
+@keyframes season-fall-slow { from { background-position: 0 0; } to { background-position: -40px 280px; } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas .site-header::before, .newyear .site-header::before, .newyear .brand span::after, .xmas .hero::before, .xmas .hero::after,
+  .newyear .hero::before, .newyear .hero::after { animation: none; }
+}
 .xmas-note { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--red); background: #fff; font-size: 15px; line-height: 1.45; color: var(--ink); }

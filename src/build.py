@@ -45,7 +45,11 @@ TODAY = date.today().isoformat()
 XMAS_POST = date(date.today().year, 12, 1) <= date.today() <= date(date.today().year, 12, 24)   # 2026-12-08: delivery by Christmas can't be promised
 XMAS_NOTE = ('<p class="xmas-note">Ordering a Christmas present? We ship as quickly as we can, but we can\'t guarantee '
              'it will arrive before Christmas, so please order early.</p>')
-XMAS = date(date.today().year, 12, 1) <= date.today() or date.today() <= date(date.today().year, 1, 6)   # 2026-12-08: "theme the website a bit for Christmas just so slightly" (1 Dec - 6 Jan)
+_T = date.today()
+SEASON = ("xmas" if (_T.month == 12 and _T.day <= 25) else
+          "newyear" if (_T.month == 12 and _T.day >= 28) or (_T.month == 1 and _T.day <= 10) else "")
+# 2026-12-08: Christmas decor 1-25 Dec, off on the 26th, New Year decor 28 Dec - 10 Jan (site.js applies the same rule
+# on the visitor's own date, so the switch doesn't wait for the daily rebuild)
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 SECTION_CAT = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
@@ -292,7 +296,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 <link rel="stylesheet" href="/styles.css?v={ASSET_V}">
 {extra_head}{ld_script(jsonld)}
 </head>
-<body{' class="xmas"' if XMAS else ""}{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}{f' data-promo-ends="{PROMO["ends"]}" data-promo-code="{PROMO["code"]}"' if PROMO_ON else ""}>
+<body{f' class="{SEASON}"' if SEASON else ""}{f' data-sale-ends="{SALE["ends"]}"' if SALE_ON else ""}{f' data-promo-ends="{PROMO["ends"]}" data-promo-code="{PROMO["code"]}"' if PROMO_ON else ""}>
 <a class="skip" href="#main">Skip to content</a>
 {f'<a class="sale-banner sale-on" href="{SHOP_URL}" rel="noopener" data-umami-event="Sale banner">{e(SALE["banner"])} <span aria-hidden="true">↗</span></a>' if SALE_ON else ""}
 {promo_banner() if PROMO_ON and not SALE_ON else ""}
