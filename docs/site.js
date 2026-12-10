@@ -65,3 +65,32 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   document.body.classList.remove('xmas', 'newyear');
   if (s) document.body.classList.add(s);
 })();
+
+// Visit counting for the shop's stats page in The Main Street News editor: no cookies, no IP
+// addresses, nothing personal. A page view, and which Etsy or Instagram button was pressed.
+// Open any page with ?notrack once to leave your own visits out on that device.
+(function () {
+  try {
+    if (/[?&]notrack\b/.test(location.search)) localStorage.setItem('msw-notrack', '1');
+    if (localStorage.getItem('msw-notrack') || location.hostname.indexOf('mainstreetwonders.com') < 0) return;
+  } catch (e) {}
+  var HIT = 'https://themainstreetnews.com/api/msw-hit';
+  function send(o) {
+    var body = JSON.stringify(o);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(HIT, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+    try { fetch(HIT, { method: 'POST', body: body, keepalive: true, mode: 'no-cors' }); } catch (e) {}
+  }
+  var utm = (location.search.match(/[?&]utm_source=([^&#]+)/) || [])[1];
+  send({ k: 'view', p: location.pathname, r: document.referrer, u: utm ? decodeURIComponent(utm) : '' });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href], [data-umami-event]');
+    if (!a) return;
+    var label = a.getAttribute('data-umami-event');
+    var what = a.getAttribute('data-umami-event-product') || a.getAttribute('data-umami-event-from');
+    if (!label) {
+      if (!a.host || a.host === location.host || !/^https?:/.test(a.href)) return;
+      label = a.host.replace(/^www\./, '');
+    }
+    send({ k: 'out', p: location.pathname, v: label + (what ? ' · ' + what : '') });
+  }, true);
+})();
