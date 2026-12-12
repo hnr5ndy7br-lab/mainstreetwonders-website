@@ -1,6 +1,6 @@
 {
  "shop_id": 66901017,
- "fetched": 1796662562,
+ "fetched": 1797108149,
  "listings": [
   {
    "listing_id": 4622518401,
@@ -11,7 +11,7 @@
    "price": 48.0,
    "currency": "EUR",
    "has_variations": false,
-   "quantity": 1,
+   "quantity": 2,
    "tags": [
     "sleeping beauty lamp",
     "disneyland",
@@ -83,7 +83,7 @@
     "https://i.etsystatic.com/66901017/r/il/b9d4fa/8926591584/il_fullxfull.8926591584_6pvb.jpg",
     "https://i.etsystatic.com/66901017/r/il/9478ab/8974380751/il_fullxfull.8974380751_3n4j.jpg",
     "https://i.etsystatic.com/66901017/r/il/d93a9d/8926595868/il_fullxfull.8926595868_iitg.jpg",
-    "https://i.etsystatic.com/66901017/r/il/1ecd2d/8974628425/il_fullxfull.8974628425_nzms.jpg",
+    "https://i.etsystatic.com/66901017/r/il/bfd7f7/9004271970/il_fullxfull.9004271970_f56y.jpg",
     "https://i.etsystatic.com/66901017/r/il/50ecbf/8974377243/il_fullxfull.8974377243_asjv.jpg"
    ],
    "image_alts": [
@@ -180,7 +180,7 @@
     "https://i.etsystatic.com/66901017/r/il/9478ab/8974380751/il_fullxfull.8974380751_3n4j.jpg",
     "https://i.etsystatic.com/66901017/r/il/07f271/8926909406/il_fullxfull.8926909406_pxab.jpg",
     "https://i.etsystatic.com/66901017/r/il/712da6/8974430799/il_fullxfull.8974430799_g1yv.jpg",
-    "https://i.etsystatic.com/66901017/r/il/f66894/8974634061/il_fullxfull.8974634061_mi2w.jpg"
+    "https://i.etsystatic.com/66901017/r/il/a7181e/9052092557/il_fullxfull.9052092557_84wt.jpg"
    ],
    "image_alts": [
     "",
@@ -225,7 +225,7 @@
    },
    "featured_rank": -1,
    "images": [
-    "https://i.etsystatic.com/66901017/r/il/9cf27b/8419950071/il_fullxfull.8419950071_he22.jpg",
+    "https://i.etsystatic.com/66901017/r/il/a37256/9006618902/il_fullxfull.9006618902_qwxs.jpg",
     "https://i.etsystatic.com/66901017/r/il/44fdf9/8372057662/il_fullxfull.8372057662_1j4p.jpg",
     "https://i.etsystatic.com/66901017/r/il/4f69c2/8372057432/il_fullxfull.8372057432_9qny.jpg",
     "https://i.etsystatic.com/66901017/r/il/a2b903/8419936845/il_fullxfull.8419936845_cn4g.jpg"
@@ -376,6 +376,13 @@
   }
  ],
  "reviews": [
+  {
+   "listing_id": 4599361023,
+   "rating": 5,
+   "text": "L&#39;article était conforme à la description et Bernardo s&#39;est montré très réactif en cas de questions ! Merci à lui",
+   "language": "fr",
+   "created": 1797089294
+  },
   {
    "listing_id": 4599361023,
    "rating": 5,
