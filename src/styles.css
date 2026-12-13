@@ -328,3 +328,22 @@ p { margin: 0 0 1em; }
   .newyear .hero::before, .newyear .hero::after { animation: none; }
 }
 .xmas-note { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--red); background: #fff; font-size: 15px; line-height: 1.45; color: var(--ink); }
+
+/* review carousel: 1 card per view on phones, 2 on tablets, 3 on desktop; narrow = product column */
+.carousel { --per: 1; --gap: 20px; }
+.carousel-track { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.carousel-track > .review { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); scroll-snap-align: start; }
+.carousel-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.carousel-btn { width: 46px; height: 46px; border: 1.5px solid currentColor; background: transparent; color: inherit;
+  font: 400 20px/1 var(--sans); cursor: pointer; }
+.carousel-btn:hover:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); }
+.carousel-btn:disabled { opacity: .3; cursor: default; }
+.carousel-nav[hidden] { display: none; }
+@media (max-width: 639px) { .carousel-track > .review { flex-basis: 86%; } }   /* the next card peeks in: swipe me */
+@media (min-width: 640px) { .carousel { --per: 2; } }
+@media (min-width: 960px) { .carousel { --per: 3; } .carousel-narrow { --per: 2; } }
+.carousel-narrow { margin-bottom: 8px; }
+.carousel-narrow .carousel-nav { justify-content: flex-start; margin-top: 16px; }

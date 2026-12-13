@@ -280,13 +280,48 @@ def merge(products, reviews_fallback, overrides=None):
             continue
         text = html.unescape(r["text"])   # older etsy.json files hold Etsy's escaped text
         if overrides and text in overrides:
-            who, text = overrides[text]
+            who, text = overrides[text]   # hand-checked name + English text
             item = None
-        else:
+        elif is_english(r):
             who, item = names.get(text.lower(), ("Etsy buyer", None))
+        elif r.get("text_en"):
+            who, item, text = "Etsy buyer", None, html.unescape(r["text_en"])   # machine translation from the sync
+        else:
+            continue   # not English and not translated yet: never show the original on the English site
         item = item or by_id.get(r.get("listing_id")) or "Main Street Wonders"
         revs.append((who, item, text))
     return out, (revs[:8] or reviews_fallback)
+
+
+# ---------------------------------------------------------------- review translation
+def translate(text, lang):
+    """English version of a review via MyMemory (free, no key, public review text only). None if it fails."""
+    url = "https://api.mymemory.translated.net/get?" + urllib.parse.urlencode({"q": text, "langpair": f"{lang}|en"})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "mainstreetwonders-site-sync"}),
+                                    timeout=30) as r:
+            d = json.load(r)
+        out = html.unescape((d.get("responseData") or {}).get("translatedText") or "").strip()
+        if d.get("responseStatus") == 200 and out and "MYMEMORY WARNING" not in out.upper():
+            return out
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        pass
+    return None
+
+
+def is_english(r):
+    return (r.get("language") or "en").lower().startswith("en")
+
+
+def translate_reviews(data, old):
+    """Give every non-English review an English text_en, reusing earlier translations so each is fetched once."""
+    done = {r["text"]: r["text_en"] for r in (old or {}).get("reviews", []) if r.get("text_en")}
+    for r in data["reviews"]:
+        if is_english(r) or not r["text"]:
+            continue
+        r["text_en"] = done.get(r["text"]) or translate(r["text"], r["language"].split("-")[0])
+        if not r["text_en"]:
+            print("could not translate yet (left off the site until a later run):", r["text"][:60])
 
 
 def main():
@@ -297,6 +332,7 @@ def main():
     known = {l["listing_id"] for l in old["listings"]} if old else set()
     data = fetch(watch_ids=curated | known)
     download_images(data, curated)
+    translate_reviews(data, old)
     DATA.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     ids = {l["listing_id"] for l in data["listings"]}
     print(f'{sum(l["state"] == "active" for l in data["listings"])} active listings, '

@@ -94,3 +94,27 @@ document.querySelectorAll('.gallery').forEach(function (g) {
     send({ k: 'out', p: location.pathname, v: label + (what ? ' · ' + what : '') });
   }, true);
 })();
+
+// Review carousels: arrows scroll one view; they disable at the ends and hide when everything fits.
+document.querySelectorAll('.carousel').forEach(function (c) {
+  var track = c.querySelector('.carousel-track');
+  var nav = c.querySelector('.carousel-nav');
+  var btns = c.querySelectorAll('.carousel-btn');
+  function update() {
+    var max = track.scrollWidth - track.clientWidth;
+    nav.hidden = max <= 2;
+    btns[0].disabled = track.scrollLeft <= 2;
+    btns[1].disabled = track.scrollLeft >= max - 2;
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var card = track.firstElementChild;
+      var step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+      var per = Math.max(1, Math.round(track.clientWidth / step));
+      track.scrollBy({ left: b.dataset.dir * step * per, behavior: 'smooth' });
+    });
+  });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+});

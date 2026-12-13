@@ -9,6 +9,7 @@ import html
 import json
 import os
 import shutil
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -457,7 +458,7 @@ def build_home():
       <h2 id="h-reviews">What customers say</h2>
       <p>Reviews from our Etsy shop.</p>
     </div>
-    <div class="review-grid">{reviews}</div>
+    {carousel(reviews, "Customer reviews")}
   </div>
 </section>
 
@@ -485,6 +486,18 @@ def build_home():
                     images=[hero[0]] + [p["_img"][0][0] for p in PRODUCTS]))
 
 
+def carousel(figs, label, narrow=False):
+    """Swipeable row of review cards: 1 per view on phones, 3 on desktop (2 in the narrow product column).
+    Plain scroll-snap, so it still scrolls with JavaScript off; site.js only wires the arrows."""
+    return f"""<div class="carousel{' carousel-narrow' if narrow else ''}" role="region" aria-roledescription="carousel" aria-label="{label}">
+  <div class="carousel-track" tabindex="0">{figs}</div>
+  <div class="carousel-nav">
+    <button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous reviews">←</button>
+    <button type="button" class="carousel-btn" data-dir="1" aria-label="Next reviews">→</button>
+  </div>
+</div>"""
+
+
 # ---------------------------------------------------------------- product pages
 def product_reviews(p):
     """This product's Etsy reviews as plain text on its page. Deliberately NOT Review / AggregateRating markup:
@@ -495,7 +508,8 @@ def product_reviews(p):
         return ""
     figs = "".join(f'''<figure class="review"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
 <blockquote>“{e(text)}”</blockquote><figcaption>{e(who)}</figcaption></figure>''' for who, text in mine)
-    return f'<h2>Reviews</h2><div class="product-reviews">{figs}</div><p class="note-small">From our Etsy shop.</p>'
+    track = carousel(figs, "Reviews", narrow=True) if len(mine) > 1 else f'<div class="product-reviews">{figs}</div>'
+    return f'<h2>Reviews</h2>{track}<p class="note-small">From our Etsy shop.</p>'
 
 
 def default_extra(p):
@@ -804,6 +818,17 @@ def build_sitemap():
     (OUT / "llms.txt").write_text("\n".join(lines))
 
 
+def check_output():
+    """Refuse to publish double-escaped text (e.g. Etsy's &#39; showing up as literal "&#39;" on a page)."""
+    import re
+    bad = []
+    for f in OUT.rglob("*.html"):
+        for m in re.finditer(r"&amp;(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);", f.read_text()):
+            bad.append(f"{f.relative_to(OUT)}: …{m.string[max(0, m.start() - 40):m.end() + 20]}…")
+    if bad:
+        sys.exit("Double-escaped text in the built pages, not publishing:\n" + "\n".join(bad[:20]))
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for p in PRODUCTS:
@@ -836,6 +861,7 @@ def main():
     stale.unlink(missing_ok=True)
     n = sum(1 for _ in OUT.rglob("*") if _.is_file())
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6
+    check_output()
     print(f"built {OUT} — {len(PAGES)} pages, {n} files, {size:.1f} MB")
 
 
