@@ -296,6 +296,8 @@ PROMO = dict(code="ENDOFYEAR", percent=5, ends="2026-12-31T23:59:59+00:00", ends
 REVIEW_OVERRIDES = {
     "Velocissimo nella spedizione, lampada bellissima curata in tutti i dettagli!":
         ("Sarah", "Very fast shipping, beautiful lamp with attention to every detail!"),
+    "L'article était conforme à la description et Bernardo s'est montré très réactif en cas de questions ! Merci à lui":
+        ("Maxime", "The item matched the description, and Bernardo was very responsive to any questions! Thank you to him!"),
     # English ones, only to put the buyer's first name on them (Etsy's API gives no names)
     "Great seller to deal with!": ("Aileen", "Great seller to deal with!"),
 }

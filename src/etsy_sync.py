@@ -8,6 +8,7 @@ catalogue (see merge() below). Images of listings that aren't hand-curated in pr
 
 Safety: if Etsy can't be reached or returns no listings, nothing is written, so the site never empties itself.
 """
+import html
 import json
 import os
 import re
@@ -145,7 +146,7 @@ def fetch(watch_ids=()):
     reviews = [{
         "listing_id": r.get("listing_id"),
         "rating": r.get("rating"),
-        "text": (r.get("review") or "").strip(),
+        "text": html.unescape(r.get("review") or "").strip(),   # Etsy sends &#39; etc.; the build escapes again
         "language": r.get("language"),
         "created": r.get("created_timestamp") or r.get("create_timestamp"),
     } for r in reviews]
@@ -277,7 +278,7 @@ def merge(products, reviews_fallback, overrides=None):
     for r in sorted(data["reviews"], key=lambda r: r.get("created") or 0, reverse=True):
         if (r.get("rating") or 0) < 5 or not r["text"]:   # shown with five stars, so only 5-star ones
             continue
-        text = r["text"]
+        text = html.unescape(r["text"])   # older etsy.json files hold Etsy's escaped text
         if overrides and text in overrides:
             who, text = overrides[text]
             item = None
