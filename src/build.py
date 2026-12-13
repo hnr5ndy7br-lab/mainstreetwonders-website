@@ -458,7 +458,7 @@ def build_home():
       <h2 id="h-reviews">What customers say</h2>
       <p>Reviews from our Etsy shop.</p>
     </div>
-    {carousel(reviews, "Customer reviews")}
+    {carousel(reviews, "Customer reviews", auto=True)}
   </div>
 </section>
 
@@ -486,10 +486,10 @@ def build_home():
                     images=[hero[0]] + [p["_img"][0][0] for p in PRODUCTS]))
 
 
-def carousel(figs, label, narrow=False):
+def carousel(figs, label, narrow=False, auto=False):
     """Swipeable row of review cards: 1 per view on phones, 3 on desktop (2 in the narrow product column).
     Plain scroll-snap, so it still scrolls with JavaScript off; site.js only wires the arrows."""
-    return f"""<div class="carousel{' carousel-narrow' if narrow else ''}" role="region" aria-roledescription="carousel" aria-label="{label}">
+    return f"""<div class="carousel{' carousel-narrow' if narrow else ''}"{' data-autoplay="5000"' if auto else ''} role="region" aria-roledescription="carousel" aria-label="{label}">
   <div class="carousel-track" tabindex="0">{figs}</div>
   <div class="carousel-nav">
     <button type="button" class="carousel-btn" data-dir="-1" aria-label="Previous reviews">←</button>

@@ -118,3 +118,34 @@ document.querySelectorAll('.carousel').forEach(function (c) {
   window.addEventListener('resize', update);
   update();
 });
+
+// Home page reviews move on by themselves (one card every few seconds, back to the start at the end).
+// They pause while the mouse is over them, while being touched or focused, and when off screen or the tab is hidden.
+document.querySelectorAll('.carousel[data-autoplay]').forEach(function (c) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var track = c.querySelector('.carousel-track');
+  var every = parseInt(c.dataset.autoplay, 10) || 5000;
+  var hover = false, visible = false, timer = null;
+  function step() {
+    var card = track.firstElementChild;
+    if (!card) return;
+    var max = track.scrollWidth - track.clientWidth;
+    if (max <= 2) return;
+    if (track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
+    else track.scrollBy({ left: card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0), behavior: 'smooth' });
+  }
+  function restart() {
+    clearInterval(timer); timer = null;
+    if (visible && !hover && !document.hidden) timer = setInterval(step, every);
+  }
+  c.addEventListener('mouseenter', function () { hover = true; restart(); });
+  c.addEventListener('mouseleave', function () { hover = false; restart(); });
+  c.addEventListener('focusin', function () { hover = true; restart(); });
+  c.addEventListener('focusout', function () { hover = false; restart(); });
+  track.addEventListener('touchstart', restart, { passive: true });     // a swipe starts the wait again
+  c.querySelectorAll('.carousel-btn').forEach(function (b) { b.addEventListener('click', restart); });
+  document.addEventListener('visibilitychange', restart);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; restart(); }, { threshold: 0.3 }).observe(c);
+  } else { visible = true; restart(); }
+});
