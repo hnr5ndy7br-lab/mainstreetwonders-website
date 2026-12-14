@@ -9,7 +9,7 @@ Facts here come from the Etsy listings and the shop's own notes. Keep claims to 
 EXTRA = {
     "space-mountain-desk-lamp": dict(
         seo_title="Space Mountain Lamp, Disneyland Paris 3D Printed Night Light",
-        meta="A 3D printed Space Mountain lamp inspired by Disneyland Paris: dome, rings and Columbiad cannon with a warm LED glow. USB powered, 17 cm wide. €48.",
+        meta="A 3D printed Space Mountain lamp inspired by Disneyland Paris: dome, rings and Columbiad cannon with a warm LED glow. USB powered, 17 cm wide. €45.",
         specs=[("Size", "17 cm wide × 10 cm tall"), ("Light", "Warm white LED module, included"),
                ("Power", "USB, with a USB-A cable (no wall adapter)"), ("Material", "PLA, 3D printed"),
                ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -27,7 +27,7 @@ EXTRA = {
     ),
     "sleeping-beauty-castle-lamp": dict(
         seo_title="Sleeping Beauty Castle Lamp, Disneyland Paris Castle Night Light",
-        meta="A 3D printed lamp of the Disneyland Paris castle, 20 cm tall and lit from inside with a warm LED. A castle night light for fans, handmade in Lisbon. €48.",
+        meta="A 3D printed lamp of the Disneyland Paris castle, 20 cm tall and lit from inside with a warm LED. A castle night light for fans, handmade in Lisbon. €45.",
         specs=[("Size", "20 cm tall × 13.5 cm wide × 12 cm deep"), ("Light", "Warm white LED module, included"),
                ("Power", "USB, with a USB-A cable (no wall adapter)"), ("Material", "PLA, 3D printed"),
                ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -45,7 +45,7 @@ EXTRA = {
     ),
     "spaceship-earth-desk-lamp": dict(
         seo_title="Spaceship Earth Lamp, EPCOT Inspired 3D Printed Night Light",
-        meta="An EPCOT Spaceship Earth lamp: a 3D printed geosphere that glows warm through every facet. Grey or white, 14 cm, USB powered. Handmade in Lisbon. €46.",
+        meta="An EPCOT Spaceship Earth lamp: a 3D printed geosphere that glows warm through every facet. Grey or white, 14 cm, USB powered. Handmade in Lisbon. €45.",
         specs=[("Size", "14 cm wide × 14 cm tall"), ("Colours", "Grey or white"),
                ("Light", "Warm white LED module, included"), ("Power", "USB, with a USB-A cable (no wall adapter)"),
                ("Material", "PLA, 3D printed"), ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
