@@ -276,8 +276,10 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
     PAGES.append((path, list(images)))
     url = DOMAIN + path
     suffix = f" | {SITE}"
-    if title.endswith(suffix) and len(title) > 65:   # keep keywords visible; Google shows the site name anyway
+    if title.endswith(suffix):
         title = title[: -len(suffix)]
+    if SITE not in title:   # brand first, so it reads "Main Street Wonders | ..." in the browser tab
+        title = f"{SITE} | {title}"
     nav = "".join(f'<a href="/{c["slug"]}/">{e(c["nav"])}</a>' for c in CATEGORIES)
     return f"""<!doctype html>
 <html lang="en">
@@ -297,7 +299,8 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 <meta property="og:image" content="{DOMAIN}{og_image}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#BD0016">
-<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -785,10 +788,13 @@ def build_about():
 
 # ---------------------------------------------------------------- extras
 def build_extras():
-    logo = Image.open(SRC / "raw/shop-icon.jpg").convert("RGB")
-    for s, name in ((512, "img/logo-512.png"), (180, "apple-touch-icon.png"), (64, "favicon.png")):
+    logo = Image.open(SRC / "raw/shop-icon.jpg").convert("RGB")      # full wordmark: Google's organisation logo
+    icon = Image.open(SRC / "raw/favicon-w.png").convert("RGB")      # the logo's own W on the brand red: tabs, phones
+    for src, s, name in ((logo, 512, "img/logo-512.png"), (icon, 180, "apple-touch-icon.png"), (icon, 96, "favicon.png")):
         if not (OUT / name).exists():   # written once; re-encoding on another Pillow version only churns bytes
-            logo.resize((s, s), Image.LANCZOS).save(OUT / name, optimize=True)
+            src.resize((s, s), Image.LANCZOS).save(OUT / name, optimize=True)
+    if not (OUT / "favicon.ico").exists():
+        icon.save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     (OUT / "CNAME").write_text("mainstreetwonders.com")
     (OUT / ".nojekyll").write_text("")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
