@@ -265,6 +265,13 @@ def promo_popup():
 </dialog>"""
 
 
+def with_prices(text):
+    """{price:<slug>} in page descriptions -> that product's current Etsy price, so no price is typed in by hand."""
+    import re
+    by_slug = {p["slug"]: p for p in PRODUCTS}
+    return re.sub(r"\{price:([a-z0-9-]+)\}", lambda m: money(float(by_slug[m.group(1)]["price"])), text)
+
+
 def page(path, title, description, body, og_image, jsonld, extra_head="", og_type="website", images=()):
     PAGES.append((path, list(images)))
     url = DOMAIN + path
@@ -825,12 +832,17 @@ def check_output():
     for f in OUT.rglob("*.html"):
         for m in re.finditer(r"&amp;(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);", f.read_text()):
             bad.append(f"{f.relative_to(OUT)}: …{m.string[max(0, m.start() - 40):m.end() + 20]}…")
+        if "{price:" in f.read_text():
+            bad.append(f"{f.relative_to(OUT)}: unfilled {{price:...}} placeholder")
     if bad:
-        sys.exit("Double-escaped text in the built pages, not publishing:\n" + "\n".join(bad[:20]))
+        sys.exit("Double-escaped text or placeholders in the built pages, not publishing:\n" + "\n".join(bad[:20]))
 
 
 def main():
     OUT.mkdir(exist_ok=True)
+    for d in [*EXTRA.values(), *CATEGORIES]:   # descriptions say the live Etsy price, never a typed-in one
+        if d.get("meta"):
+            d["meta"] = with_prices(d["meta"])
     for p in PRODUCTS:
         p["_img"] = [(f'{p["slug"]}-{i}', alt, make_image(Path(src), f'{p["slug"]}-{i}'))
                      for i, (src, alt, _render) in enumerate(p["images"], 1)]

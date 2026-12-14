@@ -9,7 +9,7 @@ Facts here come from the Etsy listings and the shop's own notes. Keep claims to 
 EXTRA = {
     "space-mountain-desk-lamp": dict(
         seo_title="Space Mountain Lamp, Disneyland Paris 3D Printed Night Light",
-        meta="A 3D printed Space Mountain lamp inspired by Disneyland Paris: dome, rings and Columbiad cannon with a warm LED glow. USB powered, 17 cm wide. €45.",
+        meta="A 3D printed Space Mountain lamp inspired by Disneyland Paris: dome, rings and Columbiad cannon with a warm LED glow. USB powered, 17 cm wide. {price:space-mountain-desk-lamp}.",
         specs=[("Size", "17 cm wide × 10 cm tall"), ("Light", "Warm white LED module, included"),
                ("Power", "USB, with a USB-A cable (no wall adapter)"), ("Material", "PLA, 3D printed"),
                ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -27,7 +27,7 @@ EXTRA = {
     ),
     "sleeping-beauty-castle-lamp": dict(
         seo_title="Sleeping Beauty Castle Lamp, Disneyland Paris Castle Night Light",
-        meta="A 3D printed lamp of the Disneyland Paris castle, 20 cm tall and lit from inside with a warm LED. A castle night light for fans, handmade in Lisbon. €45.",
+        meta="A 3D printed lamp of the Disneyland Paris castle, 20 cm tall and lit from inside with a warm LED. A castle night light for fans, handmade in Lisbon. {price:sleeping-beauty-castle-lamp}.",
         specs=[("Size", "20 cm tall × 13.5 cm wide × 12 cm deep"), ("Light", "Warm white LED module, included"),
                ("Power", "USB, with a USB-A cable (no wall adapter)"), ("Material", "PLA, 3D printed"),
                ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -45,7 +45,7 @@ EXTRA = {
     ),
     "spaceship-earth-desk-lamp": dict(
         seo_title="Spaceship Earth Lamp, EPCOT Inspired 3D Printed Night Light",
-        meta="An EPCOT Spaceship Earth lamp: a 3D printed geosphere that glows warm through every facet. Grey or white, 14 cm, USB powered. Handmade in Lisbon. €45.",
+        meta="An EPCOT Spaceship Earth lamp: a 3D printed geosphere that glows warm through every facet. Grey or white, 14 cm, USB powered. Handmade in Lisbon. {price:spaceship-earth-desk-lamp}.",
         specs=[("Size", "14 cm wide × 14 cm tall"), ("Colours", "Grey or white"),
                ("Light", "Warm white LED module, included"), ("Power", "USB, with a USB-A cable (no wall adapter)"),
                ("Material", "PLA, 3D printed"), ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -61,7 +61,7 @@ EXTRA = {
     ),
     "spaceship-earth-bookend": dict(
         seo_title="Spaceship Earth Bookend, EPCOT Inspired 3D Printed Bookend",
-        meta="A 3D printed bookend inspired by EPCOT's Spaceship Earth, with the sphere's faceted triangles in relief. 10 × 15 cm, sold singly. Handmade in Lisbon. €20.",
+        meta="A 3D printed bookend inspired by EPCOT's Spaceship Earth, with the sphere's faceted triangles in relief. 10 × 15 cm, sold singly. Handmade in Lisbon. {price:spaceship-earth-bookend}.",
         specs=[("Size", "10 cm wide × 15 cm tall"), ("Sold as", "A single bookend"),
                ("Material", "PLA, 3D printed"), ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
         gift="For book lovers and EPCOT fans, a smaller gift, or a pair with the Spaceship Earth lamp.",
@@ -74,7 +74,7 @@ EXTRA = {
     ),
     "euro-disney-coasters": dict(
         seo_title="Euro Disney Coasters, Retro Globe Coaster Set with Holder",
-        meta="Five 3D printed coasters with the globe from the original Euro Disney logo, cork backing and a stacking holder. A retro Disneyland Paris gift. €22.",
+        meta="Five 3D printed coasters with the globe from the original Euro Disney logo, cork backing and a stacking holder. A retro Disneyland Paris gift. {price:euro-disney-coasters}.",
         specs=[("In the box", "5 coasters and a holder"), ("Size", "About 10 cm across each"),
                ("Backing", "Cork on every coaster"), ("Colours", "Five retro colours"),
                ("Material", "PLA, 3D printed"), ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -90,7 +90,7 @@ EXTRA = {
     ),
     "from-the-earth-to-the-moon-coasters": dict(
         seo_title="Space Mountain Coasters, From the Earth to the Moon Set",
-        meta="Five coasters inspired by Space Mountain at Disneyland Paris seen from above, with cork backing and a holder the cannon tabs slot into. 3D printed. €22.",
+        meta="Five coasters inspired by Space Mountain at Disneyland Paris seen from above, with cork backing and a holder the cannon tabs slot into. 3D printed. {price:from-the-earth-to-the-moon-coasters}.",
         specs=[("In the box", "5 coasters and a holder"), ("Size", "About 10 cm across each"),
                ("Backing", "Cork on every coaster"), ("Material", "PLA, 3D printed"),
                ("Handmade in", "Lisbon, Portugal"), ("Ships to", "EU countries, with tracking")],
@@ -106,7 +106,7 @@ EXTRA = {
     ),
     "park-atlas-walt-disney-world": dict(
         seo_title="Walt Disney World Map Wall Art, 3D Printed Park Maps",
-        meta="3D printed relief maps of Magic Kingdom, EPCOT, Hollywood Studios and Animal Kingdom, framed 19.2 × 14.2 cm. Buy one park or all four. From €35.",
+        meta="3D printed relief maps of Magic Kingdom, EPCOT, Hollywood Studios and Animal Kingdom, framed 19.2 × 14.2 cm. Buy one park or all four. From {price:park-atlas-walt-disney-world}.",
         specs=[("Parks", "Magic Kingdom, EPCOT, Hollywood Studios, Animal Kingdom"),
                ("Frame", "Black, 19.2 × 14.2 cm (13 × 18 cm size), hangers + fold-out stand"),
                ("Visible map", "16.8 × 11.6 cm, landmarks up to about 1 cm tall"),
@@ -127,7 +127,7 @@ EXTRA = {
     ),
     "park-atlas-disneyland-paris": dict(
         seo_title="Disneyland Paris Map Wall Art, 3D Printed Park Maps",
-        meta="3D printed relief maps of Parc Disneyland and Disney Adventure World, every building raised and framed 19.2 × 14.2 cm. One park or the pair. From €35.",
+        meta="3D printed relief maps of Parc Disneyland and Disney Adventure World, every building raised and framed 19.2 × 14.2 cm. One park or the pair. From {price:park-atlas-disneyland-paris}.",
         specs=[("Parks", "Parc Disneyland, Disney Adventure World"),
                ("Frame", "Black, 19.2 × 14.2 cm (13 × 18 cm size), hangers + fold-out stand"),
                ("Visible map", "16.8 × 11.6 cm, landmarks up to about 1 cm tall"),
@@ -175,7 +175,7 @@ CATEGORIES = [
         nav="Park Atlas",
         h1="Park Atlas: 3D printed Disney park maps",
         title="Park Atlas, 3D Printed Disney Park Maps & Wall Art",
-        meta="Framed 3D printed relief maps of Disneyland Paris and Walt Disney World parks, every building raised from real survey data. From €35, handmade in Lisbon.",
+        meta="Framed 3D printed relief maps of Disneyland Paris and Walt Disney World parks, every building raised from real survey data. From {price:park-atlas-disneyland-paris}, handmade in Lisbon.",
         intro=[
             "Park Atlas is our collection of 3D printed park maps. Every building stands up from the ground, every path you walked is there, and every lake and river is cut through to a blue base, so the water shows through.",
             "The maps are built from real survey data: OpenStreetMap for the paths, buildings and water, and lidar scans for the heights of the big landmarks. Each one is printed in Lisbon in five colours over more than 10 hours, then framed in black, 19.2 × 14.2 cm, ready to hang or stand on its fold-out stand.",
@@ -197,7 +197,7 @@ CATEGORIES = [
         nav="Coasters",
         h1="Disney park inspired coasters",
         title="Disney Park Inspired Coaster Sets with Holder",
-        meta="3D printed coaster sets inspired by Disneyland Paris: the retro Euro Disney globe and Space Mountain from above. Cork backed, with a holder. €22.",
+        meta="3D printed coaster sets inspired by Disneyland Paris: the retro Euro Disney globe and Space Mountain from above. Cork backed, with a holder. {price:euro-disney-coasters}.",
         intro=[
             "Two coaster sets from Disneyland Paris history. The Euro Disney set brings back the gridded globe from the park's original 1992 logo; From the Earth to the Moon turns the top of Space Mountain into five bursts of blue, yellow and red.",
             "Every set has five coasters about 10 cm across, cork on the back of each to protect the table and stop them sliding, and a matching holder to stack them in.",
