@@ -256,7 +256,6 @@ PRODUCTS = [
         images=[
             (RAW / "countdown-1.jpg", "Days 'til Disney countdown on a wooden desk, the gate showing 128 days", True),
             (RAW / "countdown-6.jpg", "Countdown size: 18.3 cm wide and 11.9 cm tall, counting from 0 to 554 days with 4 cubes", True),
-            (RAW / "countdown-2.jpg", "Front view of the gate showing 100 days, with its blue lattice sign and gold lettering", True),
             (RAW / "countdown-3.jpg", "Close-up of the white number cubes reading 128", True),
             (RAW / "countdown-4.jpg", "Close-up of a dome and red flag on top of the gate", True),
             (RAW / "countdown-7.jpg", "Personalised countdown with Emma's Disney Trip written on the sign", True),
