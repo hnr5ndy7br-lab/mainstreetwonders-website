@@ -44,8 +44,7 @@ UMAMI_ID = "a35e0ee6-97aa-4584-928d-4e489158d6ab"   # Umami Cloud website ID (pu
 WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
 XMAS_POST = date(date.today().year, 12, 1) <= date.today() <= date(date.today().year, 12, 24)   # 2026-12-08: delivery by Christmas can't be promised
-XMAS_NOTE = ('<p class="xmas-note">Ordering a Christmas present? We ship as quickly as we can, but we can\'t guarantee '
-             'it will arrive before Christmas, so please order early.</p>')
+XMAS_NOTE = '<p class="xmas-note">Please note: orders placed now will not arrive before Christmas.</p>'   # 2026-12-19 their call: say plainly it won't arrive in time
 _T = date.today()
 SEASON = ("xmas" if (_T.month == 12 and _T.day <= 27) else
           "newyear" if (_T.month == 12 and _T.day >= 28) or (_T.month == 1 and _T.day <= 10) else "")
