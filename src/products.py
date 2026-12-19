@@ -243,14 +243,14 @@ PRODUCTS = [
         intro=[
             "The countdown starts long before you reach the gates. This one brings the Disneyland Paris entrance to your desk, with its blue lattice sign, gold lettering, little red flags and a row of bulbs.",
             "Set it to the days left until your trip and turn a cube each morning until it's finally time to go. Four number cubes show any count from 0 to 554 days. A star fills each empty place, so 47 days reads ★47 and 7 days reads ★★7, and the 6 turned upside down reads 9.",
-            "Want your own words on the sign? Choose Personalised on Etsy and type up to 20 characters, like a name or \"Emma's Disney Trip\". We'll send you a preview before we print it.",
+            "Want your own words on the sign? Choose Personalised on Etsy and type up to 20 characters, like a name or \"Emma's Disney Trip\". We'll send you a preview before we print it. Personalised orders are made just for you, so they can't be returned.",
         ],
         details=[
             "18.3 cm wide × 11.9 cm tall × 4 cm deep",
             "Four 2.8 cm number cubes, three in the gate and one spare",
             "Counts from 0 to 554 days; the instructions in the box show what's on every cube",
             "Arrives assembled, with the four cubes loose",
-            "3D printed by hand in Lisbon in matte PLA",
+            "3D printed by hand in Lisbon in matte PLA, so small layer lines and tiny variations are part of each piece",
         ],
         care="Lift it by the base, as the flags, domes and bulbs are delicate. Dust it with a soft, dry brush and keep it away from direct heat and long hours of direct sunlight.",
         images=[
