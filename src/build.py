@@ -45,6 +45,25 @@ WIDTHS = (480, 800, 1200, 1800)
 TODAY = date.today().isoformat()
 XMAS_POST = date(date.today().year, 12, 1) <= date.today() <= date(date.today().year, 12, 24)   # 2026-12-08: delivery by Christmas can't be promised
 XMAS_NOTE = '<p class="xmas-note">Please note: orders placed now will not arrive before Christmas.</p>'   # 2026-12-19 their call: say plainly it won't arrive in time
+XMAS_LINE = "Please note: orders placed now will not arrive before Christmas."
+
+
+def _no_xmas(x):
+    """The same content with the Christmas delivery line taken out (their call 2026-12-19: back to the normal
+    wording from 25 December). The daily Etsy-sync rebuild publishes the change on its own."""
+    if isinstance(x, str):
+        return x.replace(" " + XMAS_LINE, "").replace(XMAS_LINE + " ", "").replace(XMAS_LINE, "")
+    if isinstance(x, tuple):
+        return tuple(_no_xmas(v) for v in x)
+    if isinstance(x, list):
+        return [_no_xmas(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _no_xmas(v) for k, v in x.items()}
+    return x
+
+
+if not XMAS_POST:
+    GUIDES, HOLIDAY, FAQ, EXTRA, CATEGORIES = (_no_xmas(v) for v in (GUIDES, HOLIDAY, FAQ, EXTRA, CATEGORIES))
 _T = date.today()
 SEASON = ("xmas" if (_T.month == 12 and _T.day <= 27) else
           "newyear" if (_T.month == 12 and _T.day >= 28) or (_T.month == 1 and _T.day <= 10) else "")
