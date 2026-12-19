@@ -6,8 +6,10 @@
 Catalogue: products.py.  SEO copy (product extras, category pages, gift guides, About): content.py.
 """
 import html
+import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import date
@@ -381,9 +383,23 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
 """
 
 
+_IMG_V = {}
+
+
+def _img_v(m):
+    """/img/x.webp -> /img/x.webp?v=<content hash>: a photo changed under the same name gets a new address, so
+    browsers and Cloudflare (max-age 4 h) can't keep showing the old one (2026-12-19: "the main photo is the wrong shade")."""
+    name = m.group(1)
+    if name not in _IMG_V:
+        f = OUT / name.lstrip("/")
+        _IMG_V[name] = hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else ""
+    return f"{name}?v={_IMG_V[name]}" if _IMG_V[name] else name
+
+
 def write(path, html_):
     f = OUT / path.strip("/") / "index.html" if path != "/" else OUT / "index.html"
     f.parent.mkdir(parents=True, exist_ok=True)
+    html_ = re.sub(r"(/img/[\w.-]+\.(?:webp|jpg|jpeg|png))(?![\w?])", _img_v, html_)
     f.write_text(html_)
 
 
