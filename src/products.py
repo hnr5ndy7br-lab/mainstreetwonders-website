@@ -18,6 +18,7 @@ INSTAGRAM = "https://www.instagram.com/mainstreetwonders"
 SECTIONS = [
     ("lamps", "Lamps", "Park icons that glow. Each lamp runs on USB and comes with its warm white LED module."),
     ("park-atlas", "Park Atlas", "3D printed park maps, every building raised in relief and framed for the wall."),
+    ("countdown", "Trip countdown", "The days until your next trip to the parks, counted down on your desk one cube at a time."),
     ("table-and-shelf", "Coasters & bookends", "Coaster sets with cork backing and a holder, and a bookend for your favourite reads."),
 ]
 
@@ -229,6 +230,40 @@ PRODUCTS = [
         ],
     ),
     dict(
+        slug="days-til-disney-countdown",
+        section="countdown",
+        listed="2026-12-19",
+        name="Days 'til Disney Countdown",
+        seo_title="Days 'til Disney Countdown, Disneyland Paris Inspired Trip Countdown",
+        tagline="Turn a cube, one day closer",
+        short="The Disneyland Paris entrance on your desk, counting down the days to your trip.",
+        price="35.00",
+        price_note=None,
+        etsy="https://www.etsy.com/listing/4644135372/days-til-disney-countdown-disneyland",
+        intro=[
+            "The countdown starts long before you reach the gates. This one brings the Disneyland Paris entrance to your desk, with its blue lattice sign, gold lettering, little red flags and a row of bulbs.",
+            "Set it to the days left until your trip and turn a cube each morning until it's finally time to go. Four number cubes show any count from 0 to 554 days. A star fills each empty place, so 47 days reads ★47 and 7 days reads ★★7, and the 6 turned upside down reads 9.",
+            "Want your own words on the sign? Choose Personalised on Etsy and type up to 20 characters, like a name or \"Emma's Disney Trip\". We'll send you a preview before we print it.",
+        ],
+        details=[
+            "18.3 cm wide × 11.9 cm tall × 4 cm deep",
+            "Four 2.8 cm number cubes, three in the gate and one spare",
+            "Counts from 0 to 554 days; the instructions in the box show what's on every cube",
+            "Arrives assembled, with the four cubes loose",
+            "3D printed by hand in Lisbon in matte PLA",
+        ],
+        care="Lift it by the base, as the flags, domes and bulbs are delicate. Dust it with a soft, dry brush and keep it away from direct heat and long hours of direct sunlight.",
+        images=[
+            (RAW / "countdown-1.jpg", "Days 'til Disney countdown on a wooden desk, the gate showing 128 days", True),
+            (RAW / "countdown-2.jpg", "Front view of the gate showing 100 days, with its blue lattice sign and gold lettering", True),
+            (RAW / "countdown-3.jpg", "Close-up of the white number cubes reading 128", True),
+            (RAW / "countdown-4.jpg", "Close-up of a dome and red flag on top of the gate", True),
+            (RAW / "countdown-5.jpg", "The countdown from above on a desk, showing 425 days, with the spare star cube beside it", True),
+            (RAW / "countdown-6.jpg", "Countdown size: 18.3 cm wide and 11.9 cm tall, counting from 0 to 554 days with 4 cubes", True),
+            (RAW / "countdown-7.jpg", "Personalised countdown with Emma's Disney Trip written on the sign", True),
+        ],
+    ),
+    dict(
         slug="spaceship-earth-bookend",
         section="table-and-shelf",
         name="Spaceship Earth Bookend",
@@ -273,6 +308,7 @@ SHARE_LINKS = {
     4622518401: "https://themainstreetwonders.etsy.com/listing/4622518401/sleeping-beauty-castle-lamp-3d-printed",
     4554463388: "https://themainstreetwonders.etsy.com/listing/4554463388/spaceship-earth-desk-lamp-epcot-inspired",
     4555201910: "https://themainstreetwonders.etsy.com/listing/4555201910/spaceship-earth-book-holder-epcot",
+    4644135372: "https://themainstreetwonders.etsy.com/listing/4644135372/days-til-disney-countdown-disneyland",
     4574988539: "https://themainstreetwonders.etsy.com/listing/4574988539/euro-disney-inspired-drink-coasters",
     4590413367: "https://themainstreetwonders.etsy.com/listing/4590413367/from-the-earth-to-the-moon-coaster-set",
     4625585573: "https://themainstreetwonders.etsy.com/listing/4625585573/walt-disney-world-parks-3d-printed",

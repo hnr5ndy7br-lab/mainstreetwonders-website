@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import date as _date, timedelta as _timedelta
 from pathlib import Path
 
 SRC = Path(__file__).parent
@@ -255,6 +256,12 @@ def merge(products, reviews_fallback, overrides=None):
     for p in products:
         lid = listing_id_of(p)
         if lid not in live:
+            # a brand-new listing can take a day or more to appear in Etsy's API: a product with listed="YYYY-MM-DD"
+            # stays on the site for 7 days from that date (at its products.py price) while the API catches up
+            lst = p.get("listed")
+            if lst and _date.today() <= _date.fromisoformat(lst) + _timedelta(days=7):
+                p["sold_out"] = False
+                out.append(p)
             continue                     # deactivated, expired or deleted on Etsy: off the site
         l = live[lid]
         p["sold_out"] = l.get("state") == "sold_out"
