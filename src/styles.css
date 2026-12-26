@@ -314,14 +314,14 @@ p { margin: 0 0 1em; }
 .film-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 22px; }
 .film-invite p { margin: 0; }
 .film-product { padding-bottom: 72px; }
-.films { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 32px; padding: 20px 0 24px; }
+.films { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 32px; padding: 20px 0 72px; }
 .films .is-wide { grid-column: 1 / -1; }
 .films h2 { font-size: 32px; margin: .5em 0 .15em; }
 .films h2 a { text-decoration: none; }
 .films h2 a:hover { color: var(--red); }
 .films p { margin: 0 0 .3em; color: var(--muted); max-width: 40em; }
 .films > :not(.is-wide) .film-play { right: 18px; bottom: 18px; padding: 12px 16px; font-size: 16px; }
-.films-more { padding: 40px 0 72px; }
+.films-more { padding: 0 0 72px; }
 .films-more h2 { font-size: 32px; }
 .film-page { max-width: 1000px; }
 .film-page .film-video { margin: 24px 0 28px; }

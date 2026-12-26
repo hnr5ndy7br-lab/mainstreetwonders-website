@@ -317,6 +317,7 @@ HOLIDAY = dict(
     meta="Happy holidays from our workshop in Lisbon: a short Christmas film with the castle, Space Mountain and Spaceship Earth lamps and a Park Atlas map.",
     date="2026-12-08",
     home_until="2026-12-26",
+    until="2026-12-31",          # their call 26 Dec: no Christmas film from 1 January, the old address leads to /films/
     video="raw/video/christmas-2026.mp4",
     poster="raw/holiday-2026-poster.jpg",
     video_alt="Christmas film: a living room with a tree, four gifts opening into glowing park lamps and a Park Atlas map",

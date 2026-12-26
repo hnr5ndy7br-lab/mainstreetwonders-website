@@ -775,6 +775,14 @@ def build_guide(g):
 
 def build_holiday():
     h = HOLIDAY
+    if TODAY > h["until"]:   # over: the film goes, and links shared before lead to the films page
+        (OUT / "video" / Path(h["video"]).name).unlink(missing_ok=True)
+        write(f"/{h['slug']}/", f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{SITE} | Our films</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="{DOMAIN}/films/"><meta http-equiv="refresh" content="0; url=/films/"></head>
+<body><p><a href="/films/">Our films</a></p></body></html>
+""")
+        return
     poster = make_image(SRC / h["poster"], "holiday-2026")
     vid = OUT / "video" / Path(h["video"]).name
     vid.parent.mkdir(exist_ok=True)
@@ -783,7 +791,7 @@ def build_holiday():
     trail = [("Home", "/"), (h["h1"], f"/{h['slug']}/")]
     body = f"""
 {crumbs_html(trail)}
-<article class="wrap article">
+<article class="wrap article" data-gone="{h["until"]}">
   <h1>{e(h["h1"])}</h1>
   <p class="byline">By Main Street Wonders · <time datetime="{h["date"]}">{date.fromisoformat(h["date"]).strftime("%-d %B %Y")}</time></p>
   <figure class="article-lead article-video">
@@ -889,6 +897,15 @@ def build_films():
     nxt = "".join(f'<span{when(a, (date.fromisoformat(b) - timedelta(days=1)).isoformat())}> The next one comes on {date.fromisoformat(b).strftime("%A %-d %B")}.</span>'
                   for a, b in zip(FILM_DATES, FILM_DATES[1:]))
     hp = make_image(SRC / HOLIDAY["poster"], "holiday-2026")
+    xmas = "" if TODAY > HOLIDAY["until"] else f"""
+<section class="wrap films-more" aria-labelledby="h-xmas"{when(until=HOLIDAY["until"])}>
+  <h2 id="h-xmas">Our Christmas film</h2>
+  <a class="guide-card holiday-card" href="/{HOLIDAY["slug"]}/">
+    {picture("holiday-2026", "", hp, "(max-width: 1212px) 100vw, 1180px")}
+    <span class="guide-card-text"><span class="guide-card-title">Four gifts under the tree</span>
+    <span>Watch the film →</span></span>
+  </a>
+</section>"""
     body = f"""
 {crumbs_html(trail)}
 <section class="cat-head">
@@ -897,14 +914,7 @@ def build_films():
 </section>
 <div class="wrap films">{cells}
 </div>
-<section class="wrap films-more" aria-labelledby="h-xmas">
-  <h2 id="h-xmas">Our Christmas film</h2>
-  <a class="guide-card holiday-card" href="/{HOLIDAY["slug"]}/">
-    {picture("holiday-2026", "", hp, "(max-width: 1212px) 100vw, 1180px")}
-    <span class="guide-card-text"><span class="guide-card-title">Four gifts under the tree</span>
-    <span>Watch the film →</span></span>
-  </a>
-</section>
+{xmas}
 {CTA}"""
     write("/films/", page("/films/", "Our films", "Four short films about one family and the parks they brought home, from the makers of Main Street Wonders in Lisbon.",
                           body, f'/img/film-{live[-1]["slug"]}.jpg' if live else "/img/holiday-2026.jpg", [crumbs_ld(trail)],
@@ -1049,7 +1059,7 @@ def main():
     if derived:
         print("Share & Save link built from the pattern (not copied from Etsy) for:", ", ".join(derived))
     # remove pages of products that have left Etsy
-    live = {path.strip("/") for path, _ in PAGES}
+    live = {path.strip("/") for path, _ in PAGES} | {HOLIDAY["slug"]}
     for d in OUT.iterdir():
         if d.is_dir() and (d / "index.html").exists() and d.name not in live:
             shutil.rmtree(d)

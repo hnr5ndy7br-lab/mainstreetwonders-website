@@ -77,6 +77,8 @@ document.querySelectorAll('.gallery').forEach(function (g) {
     var from = el.dataset.from, until = el.dataset.until;
     el.hidden = !!((from && today < from) || (until && today > until));
   });
+  var gone = document.querySelector('[data-gone]');   // a page that is over leads to the films page
+  if (gone && today > gone.dataset.gone) { location.replace('/films/'); return; }
   var home = document.querySelector('.films-home');
   if (home) {
     var all = [].slice.call(home.querySelectorAll('.film-day'));
