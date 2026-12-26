@@ -47,7 +47,9 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   if (seen) return;
   var shown = false;
   function show() {
-    if (shown) return; shown = true;
+    if (shown) return;
+    if ([].some.call(document.querySelectorAll('video'), function (v) { return !v.paused; })) { setTimeout(show, 4000); return; }   // never over a film
+    shown = true;
     window.removeEventListener('scroll', onScroll);
     try { localStorage.setItem(key, '1'); } catch (err) {}
     dlg.showModal();
@@ -64,6 +66,50 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   var s = (m === 12 && day <= 27) ? 'xmas' : ((m === 12 && day >= 28) || (m === 1 && day <= 10)) ? 'newyear' : '';
   document.body.classList.remove('xmas', 'newyear');
   if (s) document.body.classList.add(s);
+})();
+
+// Films. Things with a date show on the visitor's own date (same rule as build.py), so a film is there from the
+// first minute of its day. The home page shows the newest film, and from data-rotate on a different one every day.
+(function () {
+  var d = new Date();
+  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  document.querySelectorAll('[data-from], [data-until]').forEach(function (el) {
+    var from = el.dataset.from, until = el.dataset.until;
+    el.hidden = !!((from && today < from) || (until && today > until));
+  });
+  var home = document.querySelector('.films-home');
+  if (home) {
+    var all = [].slice.call(home.querySelectorAll('.film-day'));
+    var out = all.filter(function (x) { return x.dataset.date <= today; });
+    var pick = out[out.length - 1] || all[0];
+    if (out.length >= +home.dataset.films && today >= home.dataset.rotate) {
+      pick = out[Math.round((Date.parse(today) - Date.parse(home.dataset.rotate)) / 864e5) % out.length];
+    }
+    all.forEach(function (x) { x.hidden = x !== pick; });
+  }
+  var cells = [].filter.call(document.querySelectorAll('.films .film'), function (x) { return !x.hidden; });
+  cells.forEach(function (x, i) { x.classList.toggle('is-wide', i === cells.length - 1 && cells.length % 2 === 1); });
+
+  // The film is fetched only when somebody presses play: upright on a phone, wide everywhere else.
+  var phone = window.matchMedia('(max-width: 640px)').matches;
+  document.querySelectorAll('.film-poster').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = document.createElement('video');
+      v.className = 'film-video';
+      v.controls = true; v.playsInline = true; v.autoplay = true;
+      v.setAttribute('aria-label', b.dataset.umamiEventProduct + ', a short film');
+      v.src = '/video/' + b.dataset.film + (window.matchMedia('(max-width: 640px)').matches ? '-upright' : '') + '.mp4';
+      b.replaceWith(v);
+      v.focus({ preventScroll: true });
+      var r = v.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > window.innerHeight) v.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var p = v.play(); if (p) p.catch(function () {});
+    });
+  });
+  if (phone) document.querySelectorAll('video[data-upright]').forEach(function (v) { v.poster = v.dataset.uprightPoster; v.src = v.dataset.upright; });
+  document.addEventListener('play', function (ev) {   // one film at a time
+    document.querySelectorAll('video').forEach(function (v) { if (v !== ev.target) v.pause(); });
+  }, true);
 })();
 
 // Visit counting for the shop's stats page in The Main Street News editor: no cookies, no IP

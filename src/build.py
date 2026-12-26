@@ -12,13 +12,14 @@ import os
 import re
 import shutil
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from PIL import Image, ImageOps
 
 from content import ABOUT, CATEGORIES, EXTRA, GUIDES, HOLIDAY
 from etsy_sync import merge
+from films import FILMS, ROTATE_FROM
 from products import ETSY_SHOP, FAQ, INSTAGRAM, PRODUCTS, REVIEW_OVERRIDES, REVIEWS, PROMO, SALE, SECTIONS, SHARE_HOST, SHARE_LINKS
 
 PRODUCTS, REVIEWS = merge(PRODUCTS, REVIEWS, REVIEW_OVERRIDES)   # live prices, sold-out flags, new listings, reviews (if etsy.json exists)
@@ -79,6 +80,8 @@ for c in CATEGORIES:   # drop products no longer on Etsy; add auto-added ones by
         p["slug"] for p in PRODUCTS if p.get("auto") and SECTION_CAT.get(p["section"]) == c["slug"]
         and not (c["slug"] == "coasters" and "coaster" not in p["name"].lower())]
 CAT_OF = {s: c["slug"] for c in CATEGORIES for s in c["products"]}   # product slug -> category page
+FILMS = [f for f in FILMS if date.fromisoformat(f["date"]) <= date.today() + timedelta(days=1)]   # on the site a day early, hidden
+FILM_DATES = [f["date"] for f in __import__("films").FILMS]
 PAGES = []                                                    # (path, [image stems]) for the sitemap
 
 e = html.escape
@@ -337,6 +340,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
     <nav class="nav" aria-label="Main">
       {nav}
       <a href="/{GUIDES[0]["slug"]}/">Gift ideas</a>
+      <a href="/films/"{when(FILM_DATES[0])}>Films</a>
       <a href="/about/">About</a>
     </nav>
     <a class="btn btn-red btn-sm" href="{SHOP_URL}" rel="noopener" data-umami-event="Etsy shop">Etsy shop</a>
@@ -360,6 +364,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
       <ul>
         {"".join(f'<li><a href="/{c["slug"]}/">{e(c["title"].split(",")[0])}</a></li>' for c in CATEGORIES)}
         {"".join(f'<li><a href="/{g["slug"]}/">{e(g["h1"])}</a></li>' for g in GUIDES)}
+        <li{when(FILM_DATES[0])}><a href="/films/">Our films</a></li>
         <li><a href="/about/">About us</a></li>
       </ul>
       <p class="footer-h footer-h2">Follow</p>
@@ -430,7 +435,7 @@ def build_home():
     if date.fromisoformat(HOLIDAY["home_until"]) >= date.today():
         hp = make_image(SRC / HOLIDAY["poster"], "holiday-2026")
         holiday_card = f"""
-<section class="wrap holiday" aria-label="Happy holidays">
+<section class="wrap holiday" aria-label="Happy holidays"{when(until=HOLIDAY["home_until"])}>
   <a class="guide-card holiday-card" href="/{HOLIDAY["slug"]}/" data-umami-event="Holiday card">
     {picture("holiday-2026", "", hp, "(max-width: 1100px) 100vw, 1100px")}
     <span class="guide-card-text"><span class="guide-card-title">{e(HOLIDAY["h1"])}</span>
@@ -470,6 +475,7 @@ def build_home():
 
 {"".join(sections)}
 {holiday_card}
+{films_home()}
 
 <section class="collection guides" aria-labelledby="h-guides">
   <div class="wrap">
@@ -614,6 +620,7 @@ def build_product(p):
     {f'<h2>Questions</h2><div class="faq-inline">{faq_html(x["faq"])}</div>' if x.get("faq") else ""}
   </div>
 </article>
+{films_product(p)}
 <section class="collection more" aria-labelledby="h-more">
   <div class="wrap">
     <div class="section-head"><h2 id="h-more">You might also like</h2></div>
@@ -800,6 +807,141 @@ def build_holiday():
                      images=["holiday-2026"] + [BY_SLUG[s]["_img"][0][0] for s in slugs]))
 
 
+# ---------------------------------------------------------------- films
+def when(start=None, until=None):
+    """Attributes for something that shows from / until a date. site.js applies the same rule on the visitor's own date."""
+    off = (start and TODAY < start) or (until and TODAY > until)
+    return (f' data-from="{start}"' if start else "") + (f' data-until="{until}"' if until else "") + (" hidden" if off else "")
+
+
+def film_files(f):
+    """Films and covers into docs: wide for computers, upright for phones, and a 4:5 cut of the upright cover."""
+    f["_img"] = make_image(SRC / f'raw/films/{f["slug"]}.jpg', f'film-{f["slug"]}')
+    tall, cut = (OUT / f'img/film-{f["slug"]}-{n}.webp' for n in ("upright", "phone"))
+    if not (tall.exists() and cut.exists()):
+        im = Image.open(SRC / f'raw/films/{f["slug"]}-upright.jpg').convert("RGB")
+        im.resize((900, 1600), Image.LANCZOS).save(tall, "WEBP", quality=84, method=6)
+        im.crop((0, f["crop"], 1080, f["crop"] + 1350)).resize((900, 1125), Image.LANCZOS).save(cut, "WEBP", quality=84, method=6)
+    (OUT / "video").mkdir(exist_ok=True)
+    for n in (f'{f["slug"]}.mp4', f'{f["slug"]}-upright.mp4'):
+        a, b = SRC / "raw/films" / n, OUT / "video" / n
+        if not b.exists() or b.stat().st_size != a.stat().st_size:
+            shutil.copy(a, b)
+
+
+def film_poster(f, label="Watch the film", sizes="(max-width: 1212px) 100vw, 1180px"):
+    """The titled cover with a play button. The film itself is only fetched when somebody presses it (site.js).
+    A button and not a link: Umami follows links with an event on them, which would leave the page."""
+    return f"""<button type="button" class="film-poster" data-film="{f["slug"]}" data-umami-event="Film play" data-umami-event-product="{e(f["title"])}" aria-label="Watch the film {e(f["title"])}">
+  <picture><source media="(max-width: 640px)" srcset="/img/film-{f["slug"]}-phone.webp" width="900" height="1125">
+  {picture(f'film-{f["slug"]}', "", f["_img"], sizes)}</picture>
+  <span class="film-play"><svg viewBox="0 0 18 20" aria-hidden="true"><path d="M0 0l18 10L0 20z" fill="currentColor"/></svg>{label}</span>
+</button>"""
+
+
+def films_home():
+    """Under the last product: the newest film on its days, then a different one every day (site.js)."""
+    if not FILMS:
+        return ""
+    live = [f for f in FILMS if f["date"] <= TODAY] or FILMS[:1]
+    days = "".join(f"""
+    <div class="film-day" data-date="{f["date"]}"{"" if f is live[-1] else " hidden"}>
+      <p class="film-line">{e(f["line"])} {f["length"]}, with sound.</p>
+      {film_poster(f)}
+    </div>""" for f in FILMS)
+    last = date.fromisoformat(FILM_DATES[-1])
+    return f"""
+<section class="collection films-home" aria-labelledby="h-films" data-rotate="{ROTATE_FROM}" data-films="{len(FILM_DATES)}"{when(FILM_DATES[0])}>
+  <div class="wrap">
+    <h2 id="h-films">Our films</h2>{days}
+    <div class="film-invite">
+      <p><span{when(until=(last - timedelta(days=1)).isoformat())}>We're bringing out a new film every three days until {last.strftime("%-d %B")}.</span><span{when(FILM_DATES[-1])}>There are four of them, about one family and the parks they brought home.</span></p>
+      <a class="btn btn-outline" href="/films/">Visit our films page</a>
+    </div>
+  </div>
+</section>"""
+
+
+def films_product(p):
+    return "".join(f"""
+<section class="collection film-product" aria-labelledby="h-film"{when(f["date"])}>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="h-film">The film behind the {f["thing"]}</h2>
+      <p>{e(f["line"])} {f["length"]}, with sound.</p>
+    </div>
+    {film_poster(f)}
+    <div class="film-invite"><a class="btn btn-outline" href="/films/">See all our films</a></div>
+  </div>
+</section>""" for f in FILMS if f["product"] == p["slug"])
+
+
+def build_films():
+    trail = [("Home", "/"), ("Films", "/films/")]
+    live = [f for f in FILMS if f["date"] <= TODAY]
+    cells = "".join(f"""
+  <div class="film{" is-wide" if live and f is live[-1] and len(live) % 2 else ""}"{when(f["date"])}>
+    {film_poster(f, "Play")}
+    <h2><a href="/films/{f["slug"]}/">{e(f["title"])}</a></h2>
+    <p>{e(f["line"])}</p>
+    {f'<p><a class="more-link" href="/{f["product"]}/">{e(BY_SLUG[f["product"]]["name"])} →</a></p>' if f["product"] in BY_SLUG else ""}
+  </div>""" for f in FILMS)
+    nxt = "".join(f'<span{when(a, (date.fromisoformat(b) - timedelta(days=1)).isoformat())}> The next one comes on {date.fromisoformat(b).strftime("%A %-d %B")}.</span>'
+                  for a, b in zip(FILM_DATES, FILM_DATES[1:]))
+    hp = make_image(SRC / HOLIDAY["poster"], "holiday-2026")
+    body = f"""
+{crumbs_html(trail)}
+<section class="cat-head">
+  <h1>Our films</h1>
+  <p>Four short films about one family and the parks they brought home. Each is about a minute long and best with sound.{nxt}</p>
+</section>
+<div class="wrap films">{cells}
+</div>
+<section class="wrap films-more" aria-labelledby="h-xmas">
+  <h2 id="h-xmas">Our Christmas film</h2>
+  <a class="guide-card holiday-card" href="/{HOLIDAY["slug"]}/">
+    {picture("holiday-2026", "", hp, "(max-width: 1212px) 100vw, 1180px")}
+    <span class="guide-card-text"><span class="guide-card-title">Four gifts under the tree</span>
+    <span>Watch the film →</span></span>
+  </a>
+</section>
+{CTA}"""
+    write("/films/", page("/films/", "Our films", "Four short films about one family and the parks they brought home, from the makers of Main Street Wonders in Lisbon.",
+                          body, f'/img/film-{live[-1]["slug"]}.jpg' if live else "/img/holiday-2026.jpg", [crumbs_ld(trail)],
+                          images=[f'film-{f["slug"]}' for f in live]))
+    for f in FILMS:
+        build_film(f, f in live)
+
+
+def build_film(f, live):
+    """A page of its own per film: Google only shows a video in its results from a page like this."""
+    path = f'/films/{f["slug"]}/'
+    trail = [("Home", "/"), ("Films", "/films/"), (f["title"], path)]
+    d = date.fromisoformat(f["date"])
+    others = "".join(f'<li{when(o["date"])}><a href="/films/{o["slug"]}/">{e(o["title"])}</a></li>' for o in FILMS if o is not f)
+    body = f"""
+{crumbs_html(trail)}
+<article class="wrap article film-page">
+  <h1>{e(f["title"])}</h1>
+  <p class="byline">A film by Main Street Wonders · <time datetime="{f["date"]}">{d.strftime("%-d %B %Y")}</time> · {f["length"]}, with sound</p>
+  <video class="film-video" controls playsinline preload="none" src="/video/{f["slug"]}.mp4" poster="/img/film-{f["slug"]}-1800.webp" data-upright="/video/{f["slug"]}-upright.mp4" data-upright-poster="/img/film-{f["slug"]}-upright.webp" aria-label="{e(f["title"])}, a short film"></video>
+  {blocks_html([("p", t) for t in f["body"]])}
+  <h2>In the film</h2>
+  {feature(f["product"], f["text"])}
+  <h2>More films</h2>
+  <ul class="inline-links">{others}<li><a href="/films/">All our films</a></li></ul>
+</article>
+{CTA}"""
+    ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": f["seo"], "description": " ".join(f["body"]),
+          "thumbnailUrl": [f'{DOMAIN}/img/film-{f["slug"]}.jpg'], "uploadDate": f'{f["date"]}T00:00:00+00:00', "duration": f'PT{f["seconds"]}S',
+          "contentUrl": f'{DOMAIN}/video/{f["slug"]}.mp4', "publisher": {"@id": DOMAIN + "/#org", "@type": "Organization", "name": SITE}}
+    write(path, page(path, f["seo"], f["body"][0], body, f'/img/film-{f["slug"]}.jpg', [ld, crumbs_ld(trail)],
+                     extra_head="" if live else '<meta name="robots" content="noindex">\n', og_type="video.other", images=[f'film-{f["slug"]}']))
+    if not live:
+        PAGES.pop()   # not in the sitemap before its day
+
+
+# ---------------------------------------------------------------- about
 def build_about():
     trail = [("Home", "/"), ("About", "/about/")]
     body = f"""
@@ -889,6 +1031,8 @@ def main():
     shutil.copytree(SRC / "fonts", OUT / "fonts", dirs_exist_ok=True)
     shutil.copy(SRC / "styles.css", OUT / "styles.css")
     shutil.copy(SRC / "site.js", OUT / "site.js")
+    for f in FILMS:
+        film_files(f)
     build_home()
     for p in PRODUCTS:
         build_product(p)
@@ -897,6 +1041,7 @@ def main():
     for g in GUIDES:
         build_guide(g)
     build_holiday()
+    build_films()
     build_about()
     build_extras()
     build_sitemap()
