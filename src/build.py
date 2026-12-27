@@ -410,7 +410,7 @@ def write(path, html_):
 
 # ---------------------------------------------------------------- home
 def build_home():
-    hero = lead_img("sleeping-beauty-castle-lamp")
+    hero = ("three-lamps", "The Space Mountain, Sleeping Beauty Castle and Spaceship Earth lamps, lit side by side in front of a window at night", make_image(SRC / "raw" / "three-lamps.jpg", "three-lamps"))
     story = make_image(Path(__import__("products").CASTLE / "IMG_6327_edit_2400.jpg"), "story-castle-unlit")
     cat_for_section = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
     more_label = {"lamps": "All lamps", "park-atlas": "More about Park Atlas", "coasters": "All coasters"}

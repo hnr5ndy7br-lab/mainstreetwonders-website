@@ -385,3 +385,14 @@ p { margin: 0 0 1em; }
 @media (min-width: 960px) { .carousel { --per: 3; } .carousel-narrow { --per: 2; } }
 .carousel-narrow { margin-bottom: 8px; }
 .carousel-narrow .carousel-nav { justify-content: flex-start; margin-top: 16px; }
+
+/* hero fitted to the three lamps picture: all three stay whole at every width */
+.hero-photo { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20%); mask-image: linear-gradient(to right, transparent 0, #000 20%); }
+.hero-photo img { object-position: 0 100%; }
+@media (min-width: 1151px) and (max-width: 1439px) { .hero { min-height: 0; height: 44.4vw; } .hero-copy { padding: 0; } }
+@media (max-width: 1150px) {
+  .hero { display: block; min-height: 0; }
+  .hero-photo { position: relative; width: 100%; height: 75vw; max-height: 560px; -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent); mask-image: linear-gradient(to bottom, #000 88%, transparent); }
+  .hero-photo img { object-position: 38% 100%; }
+  .hero-copy { padding: 8px 0 52px; }
+}
