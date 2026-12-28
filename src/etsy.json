@@ -1,6 +1,6 @@
 {
  "shop_id": 66901017,
- "fetched": 1798200571,
+ "fetched": 1798467073,
  "listings": [
   {
    "listing_id": 4644135372,
@@ -11,7 +11,7 @@
    "price": 30.0,
    "currency": "EUR",
    "has_variations": false,
-   "quantity": 3,
+   "quantity": 2,
    "tags": [
     "disney countdown",
     "trip countdown",
