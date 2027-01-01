@@ -69,8 +69,8 @@ if not XMAS_POST:
     GUIDES, HOLIDAY, FAQ, EXTRA, CATEGORIES = (_no_xmas(v) for v in (GUIDES, HOLIDAY, FAQ, EXTRA, CATEGORIES))
 _T = date.today()
 SEASON = ("xmas" if (_T.month == 12 and _T.day <= 27) else
-          "newyear" if (_T.month == 12 and _T.day >= 28) or (_T.month == 1 and _T.day <= 10) else "")
-# 2026-12-08: Christmas decor 1-27 Dec, New Year decor 28 Dec - 10 Jan (site.js applies the same rule
+          "newyear" if (_T.month == 12 and _T.day >= 28) or (_T.month == 1 and _T.day <= 9) else "")
+# 2026-12-08: Christmas decor 1-27 Dec, New Year decor 28 Dec - 9 Jan (site.js applies the same rule
 # on the visitor's own date, so the switch doesn't wait for the daily rebuild)
 ASSET_V = __import__("hashlib").sha1((SRC / "styles.css").read_bytes() + (SRC / "site.js").read_bytes()).hexdigest()[:8]
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
@@ -423,6 +423,11 @@ def write(path, html_):
 # ---------------------------------------------------------------- home
 def build_home():
     hero = ("three-lamps", "The Space Mountain, Sleeping Beauty Castle and Spaceship Earth lamps, lit side by side in front of a window at night", make_image(SRC / "raw" / "three-lamps.jpg", "three-lamps"))
+    # until 9 January 2027 the same picture with small fireworks outside (marketing/new_year_2027_website/make_hero.py)
+    ny = None
+    if TODAY <= "2027-01-09":
+        ny = ("three-lamps-new-year", hero[1] + " with small fireworks in the sky", make_image(SRC / "raw" / "three-lamps-new-year.jpg", "three-lamps-new-year"))
+    top = ny or hero
     story = make_image(Path(__import__("products").CASTLE / "IMG_6327_edit_2400.jpg"), "story-castle-unlit")
     cat_for_section = {"lamps": "lamps", "park-atlas": "park-atlas", "table-and-shelf": "coasters"}
     more_label = {"lamps": "All lamps", "park-atlas": "More about Park Atlas", "coasters": "All coasters"}
@@ -470,9 +475,8 @@ def build_home():
 
     body = f"""
 <section class="hero">
-  <div class="hero-photo">
-    {picture(hero[0], hero[1], hero[2], "100vw", eager=True)}
-  </div>
+  {f'<div class="hero-photo"{when(until="2027-01-09")}>{picture(ny[0], ny[1], ny[2], "100vw", eager=True)}</div>' if ny else ""}
+  <div class="hero-photo"{when("2027-01-10") if ny else ""}>{picture(hero[0], hero[1], hero[2], "100vw", eager=not ny)}</div>
   <div class="wrap hero-copy">
     <h1>Wonders of history, discovery &amp; ageless fantasy</h1>
     <p class="lede">Disney park inspired lamps, coasters and 3D printed park maps from Disneyland Paris and Walt Disney World, made by hand in Lisbon and shipped across the EU.</p>
@@ -544,7 +548,7 @@ def build_home():
     write("/", page("/", "Main Street Wonders | Disney Park Inspired Lamps, Coasters & Park Maps",
                     "Disneyland Paris and Walt Disney World inspired lamps, coasters and 3D printed park maps, "
                     "designed and handmade in Lisbon, Portugal. Shipped across the EU.",
-                    body, f"/img/{hero[0]}.jpg", jsonld, extra_head=preload(hero[0], hero[2], "100vw"),
+                    body, f"/img/{hero[0]}.jpg", jsonld, extra_head=preload(top[0], top[2], "100vw"),
                     images=[hero[0]] + [p["_img"][0][0] for p in PRODUCTS]))
 
 
