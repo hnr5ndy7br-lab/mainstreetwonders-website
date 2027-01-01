@@ -319,13 +319,14 @@ SHARE_HOST = "https://themainstreetwonders.etsy.com"
 # The current Etsy sale (Etsy's API gives full prices only, so it's set here by hand). The site shows it until `ends`
 # (Lisbon time): the build leaves it out after that date, and a script on the page hides it the moment it ends.
 # None = no sale.
-SALE = dict(name="Black Friday sale", percent=10, ends="2026-11-29T23:59:59+00:00", ends_label="tonight (Sunday 29 November)",
-            exclude=["park-atlas-walt-disney-world", "park-atlas-disneyland-paris"],
-            banner="Black Friday sale ends tonight: 10% off lamps, coasters and the bookend")
+# ends_label = the date visitors read, None while we don't know it: then no date is shown and `ends` only switches the sale off here.
+# popup = the pop-up that shows once per visitor; None = no pop-up. Park Atlas is in this one (whole store).
+SALE = dict(name="New Year Sale", percent=10, ends="2027-01-10T23:59:59+00:00", ends_label=None, exclude=[],
+            banner="New Year Sale, 10% off our whole Etsy shop", popup="new-year-2027")
 
 # Website-exclusive promo code (Etsy: Shop Manager > Sales and discounts). While it runs, every Etsy link on the
 # site carries ?coupon=CODE, which Etsy keeps through the Share & Save redirect and applies at checkout.
-PROMO = dict(code="ENDOFYEAR", percent=5, ends="2026-12-31T23:59:59+00:00", ends_label="31 December")
+PROMO = None      # dict(code="ENDOFYEAR", percent=5, ends="2026-12-31T23:59:59+00:00", ends_label="31 December")
 
 # Reviews Etsy returns in another language: original text -> (buyer name, English text shown on the site)
 REVIEW_OVERRIDES = {

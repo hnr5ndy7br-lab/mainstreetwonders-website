@@ -20,9 +20,9 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   document.querySelectorAll('.sale-off').forEach(function (el) { el.hidden = false; });
 })();
 
-// Promo code: hide it all once it ends; show the pop-up once per visitor, after a few seconds or some scrolling.
+// Promo code or sale pop-up: hide it once it ends; show the pop-up once per visitor, after a few seconds or some scrolling.
 (function () {
-  var ends = document.body.getAttribute('data-promo-ends');
+  var ends = document.body.getAttribute('data-promo-ends') || document.body.getAttribute('data-sale-ends');
   var code = document.body.getAttribute('data-promo-code');
   if (!ends) return;
   if (Date.now() >= Date.parse(ends)) {
@@ -31,14 +31,14 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   }
   var dlg = document.getElementById('promo-pop');
   if (!dlg || typeof dlg.showModal !== 'function') return;
-  var key = 'msw-promo-seen-' + code;
+  var key = 'msw-promo-seen-' + dlg.getAttribute('data-key');
   var seen = false;
   try { seen = localStorage.getItem(key) === '1'; } catch (err) {}
   function close() { dlg.close(); }
   dlg.querySelectorAll('[data-promo-close]').forEach(function (b) { b.addEventListener('click', close); });
   dlg.addEventListener('click', function (ev) { if (ev.target === dlg) close(); });   // click on the backdrop
   var copy = dlg.querySelector('.promo-copy');
-  copy.addEventListener('click', function () {
+  if (copy) copy.addEventListener('click', function () {
     function done() { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 2000); }
     if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () {});
     else { var r = document.createRange(); r.selectNodeContents(dlg.querySelector('.promo-code span'));

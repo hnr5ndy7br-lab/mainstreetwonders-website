@@ -275,9 +275,21 @@ def promo_banner():
             f'<span aria-hidden="true">↗</span></a>')
 
 
+def sale_popup():
+    until = f' The sale runs until {e(SALE["ends_label"])}.' if SALE["ends_label"] else ""
+    return f"""<dialog class="promo-pop sale-pop" id="promo-pop" data-key="{SALE["popup"]}" aria-labelledby="promo-h">
+  <button class="promo-x" type="button" data-promo-close aria-label="Close">×</button>
+  <h2 class="promo-big" id="promo-h">{e(SALE["name"])}</h2>
+  <p class="sale-pop-off">{SALE["percent"]}% off everything in our Etsy shop</p>
+  <p>The prices are already lowered, so you don't need a code.{until}</p>
+  <a class="btn btn-red promo-go" href="{SHOP_URL}" rel="noopener" data-umami-event="Sale popup shop">Shop the sale on Etsy <span aria-hidden="true">↗</span></a>
+  <button class="promo-later" type="button" data-promo-close>Maybe later</button>
+</dialog>"""
+
+
 def promo_popup():
     pc = PROMO
-    return f"""<dialog class="promo-pop" id="promo-pop" aria-labelledby="promo-h">
+    return f"""<dialog class="promo-pop" id="promo-pop" data-key="{pc["code"]}" aria-labelledby="promo-h">
   <button class="promo-x" type="button" data-promo-close aria-label="Close">×</button>
   <p class="promo-big">{pc["percent"]}% off</p>
   <h2 id="promo-h">everything in our Etsy shop</h2>
@@ -380,7 +392,7 @@ def page(path, title, description, body, og_image, jsonld, extra_head="", og_typ
     <p>© {date.today().year} Main Street Wonders · Lisbon, Portugal</p>
   </div>
 </footer>
-{promo_popup() if PROMO_ON else ""}
+{sale_popup() if SALE_ON and SALE.get("popup") else promo_popup() if PROMO_ON else ""}
 <script src="/site.js?v={ASSET_V}" defer></script>
 {f'<script defer src="https://cloud.umami.is/script.js" data-website-id="{UMAMI_ID}" data-domains="mainstreetwonders.com,www.mainstreetwonders.com"></script>' if UMAMI_ID else ""}
 </body>
@@ -605,7 +617,7 @@ def build_product(p):
     <h1>{e(p["name"])}</h1>
     {f'<p class="tagline">“{e(p["tagline"])}”</p>' if p.get("tagline") else ""}
     <p class="product-price">{price_html(p)}</p>
-    {f'<p class="sale-note sale-on">{e(SALE["name"])}: {SALE["percent"]}% off until {e(SALE["ends_label"])}, on Etsy.</p>' if sale_price(p) else ""}
+    {f'<p class="sale-note sale-on">{e(SALE["name"])}: {SALE["percent"]}% off{" until " + e(SALE["ends_label"]) if SALE["ends_label"] else ""} on Etsy.</p>' if sale_price(p) else ""}
     {promo_note(p)}
     {buy_button(p, "btn-lg")}
     {XMAS_NOTE if XMAS_POST and not p.get("sold_out") else ""}
@@ -647,7 +659,7 @@ def build_product(p):
             "url": p["etsy"],
             "priceCurrency": "EUR",
             "price": sale_price(p) or p["price"],
-            **({"priceValidUntil": SALE["ends"][:10]} if sale_price(p) else {}),
+            **({"priceValidUntil": SALE["ends"][:10]} if sale_price(p) and SALE["ends_label"] else {}),
             "availability": "https://schema.org/" + ("SoldOut" if p.get("sold_out") else "InStock"),
             "itemCondition": "https://schema.org/NewCondition",
             "seller": {"@id": DOMAIN + "/#org"},
