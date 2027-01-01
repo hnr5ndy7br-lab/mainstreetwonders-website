@@ -321,8 +321,8 @@ SHARE_HOST = "https://themainstreetwonders.etsy.com"
 # None = no sale.
 # ends_label = the date visitors read, None while we don't know it: then no date is shown and `ends` only switches the sale off here.
 # popup = the pop-up that shows once per visitor; None = no pop-up. Park Atlas is in this one (whole store).
-SALE = dict(name="New Year Sale", percent=10, ends="2027-01-10T23:59:59+00:00", ends_label=None, exclude=[],
-            banner="New Year Sale, 10% off our whole Etsy shop", popup="new-year-2027")
+SALE = dict(name="New Year Sale", percent=10, ends="2027-01-09T23:59:59+00:00", ends_label="9 January", exclude=[],
+            banner="New Year Sale, 10% off our whole Etsy shop until 9 January", popup="new-year-2027")
 
 # Website-exclusive promo code (Etsy: Shop Manager > Sales and discounts). While it runs, every Etsy link on the
 # site carries ?coupon=CODE, which Etsy keeps through the Share & Save redirect and applies at checkout.
