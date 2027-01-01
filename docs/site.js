@@ -66,6 +66,33 @@ document.querySelectorAll('.gallery').forEach(function (g) {
   var s = (m === 12 && day <= 27) ? 'xmas' : ((m === 12 && day >= 28) || (m === 1 && day <= 9)) ? 'newyear' : '';
   document.body.classList.remove('xmas', 'newyear');
   if (s) document.body.classList.add(s);
+
+  // New Year: fireworks outside the window of the home picture, behind its frame and the lamps (fireworks.js).
+  var photo = s === 'newyear' && document.querySelector('.hero-photo'), me = document.querySelector('script[src*="site.js"]');
+  if (!photo) return;
+  function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+  function start() {
+    var v = (me && me.src.split('?')[1]) || '', code = document.createElement('script');
+    code.src = '/fireworks.js?' + v;
+    code.onload = function () {
+      Promise.all([load('/img/ny-sky.webp?' + v), load('/img/ny-light.webp?' + v)]).then(function (pics) {
+        var c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); photo.appendChild(c);
+        window.fireworks(c, {
+          width: 1200, height: 600, scale: innerWidth < 700 ? .8 : 1, focus: .62, mask: pics[0], light: pics[1],
+          colors: ['gold', 'blue', 'white', 'rose', 'gold', 'blue', 'rose'], every: [.9, 1.8], most: 3,
+          area: function () {                                                      // the panes, small ones left and right of the moon; the picture is cut at the top on some screens
+            var b = photo.getBoundingClientRect(), top = Math.max(0, 600 - b.height / Math.max(b.width / 1200, b.height / 600));
+            return [{ x0: 365, x1: 425, r0: 56, r1: 72 }, { x0: 570, x1: 635, r0: 66, r1: 86 }, { x0: 744, x1: 750, y: 120, r0: 28, r1: 34 },
+                    { x0: 365, x1: 425, r0: 50, r1: 66 }, { x0: 570, x1: 635, r0: 58, r1: 78 }, { x0: 884, x1: 890, r0: 28, r1: 36 }].map(function (p) {
+              p.y0 = top + Math.min(78, p.r1 + 4); p.y1 = Math.max(p.y0, 98); if (p.y) p.y0 = p.y1 = p.y; p.floor = 168; return p;
+            });
+          }
+        });
+      }).catch(function () {});
+    };
+    document.head.appendChild(code);
+  }
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();
 
 // Films. Things with a date show on the visitor's own date (same rule as build.py), so a film is there from the
